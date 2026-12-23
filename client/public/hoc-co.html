@@ -1,6 +1,6 @@
 <!doctype html><html lang="vi"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://accounts.google.com https://apis.google.com https://*.gstatic.com; style-src 'unsafe-inline' https://accounts.google.com; connect-src https://www.googleapis.com https://accounts.google.com https://apis.google.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://*.googleusercontent.com; img-src data: https://*.gstatic.com https://*.google.com; base-uri 'none'; form-action 'none'">
 <title>Luyện cờ · LHL 1.0</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:960px;background:#f6f4ed;color:#153b32;font:16px/1.45 system-ui;padding:12px}
@@ -36,14 +36,35 @@ button:disabled{opacity:.5}.main,label{background:#09654f;color:white}button:act
 #list small{display:block;line-height:1.3;margin-top:3px}
 #list .entry-next{font-size:21px;color:#82968c}
 #more{width:100%;margin:10px 0}
+html,body,button,label,summary,a,select,input{touch-action:manipulation}
+html{overscroll-behavior-y:none;overflow-anchor:none}
+input,select{font-size:16px}
+#board,#board *{touch-action:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#board{max-height:62svh}
+#game button,#board{-webkit-tap-highlight-color:transparent;user-select:none}
+#driveBox{margin-bottom:10px;padding:9px 12px;background:#edf3ee;border-radius:12px}
+#driveBox summary{cursor:pointer;font-weight:650;padding:5px}
+#driveBox input{display:block;background:white;width:100%;margin:8px 0}
+#cloudStatus{display:block;font-size:13px;overflow-wrap:anywhere}
+#game:not([hidden])~#driveBox{display:none}
+@media(max-width:759px){#game aside{padding:10px}#game .row{flex-wrap:nowrap}#game .row button{font-size:14px}#game #msg{min-height:43px}#game #choices:empty{display:none}}
 </style>
 <header><a href="/">‹ Sảnh cờ</a><span>LUYỆN CỜ · LHL 1.0</span><button id="home">Thư viện</button></header>
+<details id="driveBox"><summary>Google Drive riêng</summary>
+<div class="row"><button id="loginDrive" class="main">Đăng nhập Google</button><button id="chooseZip">Chọn ZIP trên Drive</button><button id="syncNow">Đồng bộ ngay</button><button id="unlink">Ngắt kết nối</button></div>
+<small id="cloudStatus" role="status">Thiết lập kết nối lần đầu trong Cấu hình Google.</small>
+<details id="config"><summary>Cấu hình Google</summary>
+<p>Bật Drive API và Google Picker API trong cùng dự án Google Cloud. Tạo OAuth Client ID loại Web với nguồn JavaScript là https://xiangqi-viet-online.onrender.com và API key giới hạn theo trang web này cho Google Picker. Không điền Client Secret.</p>
+<input id="clientId" placeholder="OAuth Client ID web" aria-label="OAuth Client ID" autocomplete="off" autocapitalize="off" spellcheck="false">
+<input id="pickerKey" placeholder="API key cho Google Picker" aria-label="API key Picker" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button id="saveConfig">Lưu cấu hình trên máy</button></details>
+<p>Chọn cùng một ZIP trên các thiết bị của bạn. Trang chỉ đọc ZIP và lưu tiến độ trong vùng dữ liệu ứng dụng của Google Drive. Khi còn phiên đăng nhập, thư viện kiểm tra bản mới mỗi phút. Về thư viện trước khi chuyển máy. Nếu cùng ôn một ván trên hai máy, lần lưu mới hơn của từng chế độ được ưu tiên.</p></details>
 <section id="lib">
 <h2 id="heading">Kỳ phổ riêng</h2>
 
 <div class="row"><label><span id="importLabel">Chọn ZIP / CBL</span><input hidden type="file" id="file"></label><button id="up" disabled>‹ Lên một cấp</button><button id="remove" disabled>Gỡ tệp</button></div>
 <p id="info" role="status" aria-live="polite" aria-busy="false">Chọn CBL.zip từ Drive hoặc ứng dụng Tệp. Dữ liệu được đọc trên thiết bị này.</p>
-<details><summary>Cập nhật từ Google Drive</summary>Kho trên trang này là bản sao chỉ đọc, lưu trong trình duyệt. Sau khi sửa kỳ phổ trên CCBridge, nén lại thư mục CBL và cập nhật CBL.zip trên Drive. Bấm Cập nhật kho rồi chọn bản ZIP mới. Giữ nguyên đường dẫn và tên các tệp bên trong để giữ tiến độ của ván không thay đổi. Ván đã sửa có thể cần bắt đầu tiến độ mới. Không tự ghi ngược dữ liệu lên Drive. Nếu chọn từ Drive mất thời gian, hãy chờ trình chọn tệp đóng hoặc chọn ZIP đã lưu trên thiết bị.</details>
+<details><summary>Cách cập nhật kho</summary>Sửa trên CCBridge rồi nén lại với cùng cấu trúc và tải phiên bản mới lên đúng tệp ZIP cũ trên Drive. Nếu chưa kết nối Google, hãy chọn lại ZIP thủ công. Ván thay đổi có thể bắt đầu tiến độ mới. Tiến độ web tách riêng với phần mềm Windows.</details>
 <nav id="crumb" aria-label="Đường dẫn thư mục"></nav>
 <input id="find" placeholder="Tìm trong toàn bộ kho…" type="search">
 <small id="count" aria-live="polite"></small>
@@ -206,10 +227,10 @@ $('file').onchange=async e=>{
  let f=e.target.files[0];if(!f||importing)return;e.target.value=''
  importing=true;serial++;$('file').disabled=true;$('up').disabled=true;$('remove').disabled=true;$('list').inert=true;$('crumb').inert=true;$('find').disabled=true;$('more').disabled=true
  say('Đang đọc '+f.name+' ('+(f.size/1048576).toFixed(1)+' MB)…',true)
- try{await index(f);persist(f)}catch{say('Không đọc được kho mới. Hãy chọn ZIP chứa CBL hoặc tệp .cbl.')}
+ try{if(linked()){say('Hãy ngắt Drive trước khi nhập tệp thủ công.');return}await index(f);persist(f)}catch{say('Không đọc được kho mới. Hãy chọn ZIP chứa CBL hoặc tệp .cbl.')}
  finally{importing=false;$('file').disabled=false;$('remove').disabled=!archive;$('list').inert=false;$('crumb').inert=false;$('find').disabled=false;$('more').disabled=false;crumbs()}
 }
-$('remove').onclick=()=>{if(!importing&&confirm('Gỡ bản lưu trên máy và giữ tiến độ?')){persist(null)}}
+$('remove').onclick=()=>{if(linked()){statusDrive('Hãy ngắt Drive trước khi gỡ bản lưu.');$('driveBox').open=true;return}if(!importing&&confirm('Gỡ bản lưu trên máy và giữ tiến độ?')){persist(null)}}
 try{let req=indexedDB.open('lhl-1',1)
 req.onupgradeneeded=()=>req.result.createObjectStore('zip')
 req.onsuccess=()=>{db=req.result;let g=db.transaction('zip').objectStore('zip').get(1)
@@ -235,7 +256,7 @@ function parse(bytes){
 let nodes,initial,n,key,state,mode,root,side,flip=false,timer,running,selected,hint,dirty,notice,pos,progress,deck
 function save(){
  state.last=n.id
- try{localStorage.setItem(key,JSON.stringify(state))}catch{$('stats').textContent+=' Không lưu được tiến độ.'}
+ try{let prev=localStorage.getItem(key);localStorage.setItem(key,JSON.stringify(state));remember(key,state,prev)}catch{$('stats').textContent+=' Không lưu được tiến độ.'}
 }
 function stop(){clearTimeout(timer);running=false}
 function manual(){stop();mode='view';selected=-1;hint=0;dirty=false;notice='';draw()}
@@ -258,11 +279,11 @@ async function start(row){
  key='lhl1/'+book.name+'/'+row.name+'/'+hash
  state=JSON.parse(localStorage.getItem(key)||'null')||{scores:{},rounds:{}}
  n=nodes[state.last]||nodes[0]
- $('title').textContent=row.name;$('lib').hidden=true;$('game').hidden=false;manual();scrollTo(0,0)
+ $('title').textContent=row.name;$('driveBox').hidden=true;$('lib').hidden=true;$('game').hidden=false;manual();scrollTo(0,0)
  }catch{say('Ván này không đọc được hoặc trình duyệt đang chặn lưu trữ.')}
 }
-$('home').onclick=()=>{stop();$('lib').hidden=false;$('game').hidden=true;mode='';if(archive&&!importing)showFolder(commonRoot,true)}
-$('back').onclick=()=>{stop();$('lib').hidden=false;$('game').hidden=true;mode='';serial++;scrollTo(0,0)}
+$('home').onclick=()=>{stop();$('driveBox').hidden=false;$('lib').hidden=false;setTimeout(refreshCloud,0);$('game').hidden=true;mode='';if(archive&&!importing)showFolder(commonRoot,true)}
+$('back').onclick=()=>{stop();$('driveBox').hidden=false;$('lib').hidden=false;setTimeout(refreshCloud,0);$('game').hidden=true;mode='';serial++;scrollTo(0,0)}
 $('flip').onclick=()=>{flip=!flip;draw()}
 $('reset').onclick=()=>{if(confirm('Xóa cả tiến độ ôn và luyện nhớ của ván này?')){state={scores:{},rounds:{}};n=nodes[0];manual()}}
 function boardAt(t){
@@ -456,4 +477,228 @@ document.onkeydown=e=>{
  if(['ArrowDown','ArrowRight'].includes(k)){e.preventDefault();advance()}
  }else if(mode==='train'){if(k.toLowerCase()==='h')help();if(k.toLowerCase()==='n')again()}
 }
+$('board').addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false})
+$('board').addEventListener('gesturestart',e=>e.preventDefault(),{passive:false})
+
+// Google Drive is opt-in. Keep OAuth access tokens in memory only.
+const base='https://www.googleapis.com/drive/v3/files'
+const appScope='https://www.googleapis.com/auth/drive.appdata'
+const fileScope='https://www.googleapis.com/auth/drive.file'
+let access='',until=0,syncing=false,loadingGoogle=false,pushTimer,started=0
+const local=localStorage
+const device=local.lhlDevice||(local.lhlDevice=crypto.randomUUID())
+const statusDrive=s=>$('cloudStatus').textContent=s
+const idOK=s=>typeof s==='string'&&/^[a-zA-Z0-9_-]+$/.test(s)
+const linked=()=>local.lhlZip||''
+const prefix=()=> 'lhl-drive:'+linked()+':'
+const ledger=()=>JSON.parse(local.getItem(prefix()+'ledger')||'{}')
+const fields=['view','review','memory']
+function chunks(s){
+ return {view:{last:s.last},review:s.review||null,memory:{scores:s.scores,rounds:s.rounds,session:s.session||null}}
+}
+function combine(a,b){
+ let r={}
+ for(let f of fields){
+ let x=a?.[f],y=b?.[f]
+ if(x||y)r[f]=!x||y&&y.at>x.at?y:x
+ }
+ return r
+}
+function unpack(r){
+ return {scores:{},rounds:{},...r.view?.value,review:r.review?.value,...r.memory?.value}
+}
+function remember(k,s,previous){
+ if(!linked())return
+ let log=ledger(),parts=chunks(s),old=previous?chunks(JSON.parse(previous)):{}
+ let changed=false
+ for(let f of fields){
+ if(log[k]?.[f]&&JSON.stringify(old[f])===JSON.stringify(parts[f]))continue
+ if(!log[k]?.[f]&&previous&&JSON.stringify(old[f])===JSON.stringify(parts[f])&&(!parts[f]||f==='view'))continue
+ log[k]??={};log[k][f]={at:Date.now(),value:parts[f]};changed=true
+ }
+ if(!changed)return
+ local.setItem(prefix()+'ledger',JSON.stringify(log))
+ local.setItem(prefix()+'pending','1')
+ queuePush()
+}
+function queuePush(){
+ if(!access||pushTimer)return
+ pushTimer=setTimeout(()=>{pushTimer=null;syncDrive(true)},3500)
+}
+function script(src){
+ return new Promise((ok,no)=>{
+ let tag=document.createElement('script');tag.src=src;tag.onload=ok;tag.onerror=()=>no(Error('Không tải được dịch vụ Google.'));document.head.append(tag)
+ })
+}
+function buttons(){
+ $('loginDrive').disabled=loadingGoogle||syncing
+ $('chooseZip').disabled=!access||syncing||importing
+ $('syncNow').disabled=!access||!linked()||syncing
+ $('unlink').disabled=syncing||(!linked()&&!access)
+}
+async function setup(){
+ let client=$('clientId').value.trim(),api=$('pickerKey').value.trim()
+ if(!/^\d+-[\w-]+\.apps\.googleusercontent\.com$/.test(client)||!/^AIza[\w-]+$/.test(api)){
+ $('config').open=true;statusDrive('Nhập Client ID web và API key dành cho Picker.');return
+ }
+ loadingGoogle=true;buttons()
+ try{
+ if(local.lhlClient&&local.lhlClient!==client&&linked())throw Error('Ngắt kết nối trước khi đổi dự án.')
+ local.lhlClient=client;local.lhlPicker=api
+ statusDrive('Đang chuẩn bị đăng nhập…')
+ if(!window.google?.accounts)await script('https://accounts.google.com/gsi/client')
+ if(!window.gapi)await script('https://apis.google.com/js/api.js')
+ await new Promise((resolve,reject)=>gapi.load('picker',{callback:resolve,onerror:reject,timeout:15000,ontimeout:reject}))
+ $('config').open=false
+ statusDrive('Bấm Đăng nhập Google để tiếp tục.')
+ }catch(e){statusDrive(e?.message||'Chưa tải được Google Picker.')}
+ finally{loadingGoogle=false;buttons()}
+}
+$('clientId').value=local.lhlClient||'';$('pickerKey').value=local.lhlPicker||''
+$('saveConfig').onclick=setup
+$('loginDrive').onclick=()=>{
+ if(!window.google?.accounts||!window.google?.picker||!local.lhlClient){setup();return}
+ google.accounts.oauth2.initTokenClient({
+ client_id:local.lhlClient,scope:fileScope+' '+appScope,
+ error_callback:()=>statusDrive('Chưa đăng nhập. Hãy cho phép cửa sổ Google.'),
+ callback:r=>{
+ if(r.error||!google.accounts.oauth2.hasGrantedAllScopes(r,fileScope,appScope)){
+ statusDrive('Cần cả quyền tệp đã chọn và dữ liệu ứng dụng.');return}
+ access=r.access_token;until=Date.now()+Number(r.expires_in)*1000-30000
+ buttons()
+ if(linked())syncDrive()
+ else statusDrive('Đã kết nối. Bấm Chọn ZIP trên Drive.')
+ }}).requestAccessToken({prompt:linked()?'':'select_account'})
+}
+$('chooseZip').onclick=()=>{
+ if(!access||Date.now()>=until){expired();return}
+ const picker=new google.picker.PickerBuilder().setAppId(local.lhlClient.split('-')[0])
+ .setOAuthToken(access).setDeveloperKey(local.lhlPicker)
+ .addView(new google.picker.DocsView().setIncludeFolders(true).setSelectFolderEnabled(false))
+ .setCallback(r=>{
+ if(r.action!=='picked')return
+ let doc=r.docs[0]
+ if(mode){statusDrive('Hãy quay về thư viện để chọn ZIP.');return}
+ if(!idOK(doc.id)||!/[.]zip$/i.test(doc.name)){statusDrive('Hãy chọn tệp ZIP.');return}
+ if(linked()&&linked()!==doc.id&&local.getItem(prefix()+'pending')){statusDrive('Đồng bộ tiến độ trước khi đổi kho.');return}
+ syncDrive(false,doc.id)
+ }).build()
+ picker.setVisible(true)
+}
+function expired(){
+ access='';buttons();statusDrive('Phiên Google đã hết. Đăng nhập lại để đồng bộ.')
+}
+async function request(url,options={}){
+ if(!access||Date.now()>=until){expired();throw Error('Cần đăng nhập lại Google.')}
+ let r=await fetch(url,{...options,headers:{...options.headers,Authorization:'Bearer '+access},cache:'no-store'})
+ if(r.status===401)expired()
+ if(!r.ok)throw Error(r.status===404?'Không tìm thấy ZIP. Kiểm tra tài khoản hoặc chọn lại ZIP.':'Google Drive trả về lỗi '+r.status+'. Kiểm tra quyền hoặc đăng nhập lại.')
+ return r
+}
+async function syncProgress(pushOnly){
+ const pref=prefix(),name='lhl1-'+linked()+'-',own=name+device+'.json'
+ let fileId=local.getItem(pref+'own')
+ if(!pushOnly||!fileId){
+ let query=new URLSearchParams({spaces:'appDataFolder',q:"trashed=false and name contains '"+name+"'",fields:'nextPageToken,files(id,name,version)',pageSize:'100'})
+ let merged=ledger(),page,versions=JSON.parse(local.getItem(pref+'versions')||'{}')
+ fileId=null
+ do{
+ page=await (await request(base+'?'+query)).json()
+ for(let f of page.files){
+ if(!idOK(f.id)||!f.name.startsWith(name))continue
+ if(f.name===own)fileId=f.id
+ if(versions[f.id]===f.version)continue
+ let body=await (await request(base+'/'+f.id+'?alt=media')).text()
+ if(!body)continue
+ let remote=JSON.parse(body)
+ if(remote.zip!==linked()||!remote.log)continue
+ for(let [k,item] of Object.entries(remote.log)){
+ if(!k.startsWith('lhl1/'))continue
+ merged[k]=combine(merged[k],item)
+ }
+ versions[f.id]=f.version
+ }
+ if(page.nextPageToken)query.set('pageToken',page.nextPageToken)
+ }while(page.nextPageToken)
+ for(let [k,item] of Object.entries(ledger()))merged[k]=combine(merged[k],item)
+ for(let [k,item] of Object.entries(merged)){
+ let old=JSON.parse(local.getItem(k)||'null')
+ let parts=chunks(old||{scores:{},rounds:{}})
+ for(let f of fields)if(item[f])parts[f]=item[f].value
+ local.setItem(k,JSON.stringify({...parts.view,review:parts.review,...parts.memory}))
+ }
+ local.setItem(pref+'ledger',JSON.stringify(merged))
+ local.setItem(pref+'versions',JSON.stringify(versions))
+ if(fileId)local.setItem(pref+'own',fileId)
+ }
+ if(!local.getItem(pref+'pending'))return
+ let raw=local.getItem(pref+'ledger')
+ if(!fileId){
+ let result=await (await request(base,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:own,parents:['appDataFolder'],mimeType:'application/json'})})).json()
+ fileId=result.id;local.setItem(pref+'own',fileId)
+ }
+ if(!idOK(fileId))throw Error('Không tạo được bản lưu.')
+ await request('https://www.googleapis.com/upload/drive/v3/files/'+fileId+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({zip:linked(),log:JSON.parse(raw)})})
+ if(local.getItem(pref+'ledger')===raw)local.removeItem(pref+'pending')
+ else queuePush()
+}
+async function syncDrive(pushOnly=false,id=linked()){
+ if(!idOK(id)||!access)return
+ if(syncing||importing){if(pushOnly)queuePush();return}
+ if(mode&&!pushOnly){statusDrive('Về thư viện để nhận kho và tiến độ mới.');pushOnly=true}
+ syncing=true;buttons()
+ if(!pushOnly){$('lib').inert=true;serial++}
+ try{
+ statusDrive('Đang đồng bộ…')
+ if(!pushOnly){
+ let meta=await (await request(base+'/'+id+'?fields=id,name,version,size,trashed')).json()
+ if(meta.trashed||!/[.]zip$/i.test(meta.name))throw Error('Chọn lại ZIP đang dùng.')
+ let stamp=id+'/'+meta.version
+ if(!archive||local.lhlVersion!==stamp||linked()!==id){
+ statusDrive('Đang nhận ZIP mới từ Drive…')
+ let blob=await (await request(base+'/'+id+'?alt=media')).blob()
+ if(blob.size!==Number(meta.size))throw Error('Tệp tải chưa đủ. Hãy thử lại.')
+ let fresh=new File([blob],meta.name,{type:'application/zip'})
+ await index(fresh)
+ local.lhlZip=id;local.removeItem('lhlVersion')
+ if(db){
+ await new Promise((ok,no)=>{
+ let tx=db.transaction('zip','readwrite');tx.objectStore('zip').put(fresh,1);tx.oncomplete=ok;tx.onabort=no
+ })
+ local.lhlVersion=stamp
+ }
+ }
+ }
+ await syncProgress(pushOnly)
+ if(!pushOnly){
+ let changes=ledger(),added=false
+ for(let i=0;i<local.length;i++){
+ let k=local.key(i)
+ if(!k?.startsWith('lhl1/')||changes[k]||!files.some(f=>k.startsWith('lhl1/'+f.name+'/')))continue
+ let parts=chunks(JSON.parse(local.getItem(k)))
+ changes[k]=Object.fromEntries(fields.map(f=>[f,{at:1,value:parts[f]}]));added=true
+ }
+ if(added){local.setItem(prefix()+'ledger',JSON.stringify(changes));local.setItem(prefix()+'pending','1');await syncProgress(true)}
+ }
+ started=Date.now()
+ statusDrive((pushOnly?'Đã gửi tiến độ':'Đã đồng bộ kho và tiến độ')+' · '+new Date().toLocaleTimeString('vi-VN'))
+ }catch(e){statusDrive(e?.message||'Chưa đồng bộ được. Hãy thử lại.')}
+ finally{syncing=false;$('lib').inert=false;buttons()}
+}
+$('syncNow').onclick=()=>syncDrive()
+$('unlink').onclick=()=>{
+ if(!confirm('Ngắt Drive trên máy này? Bản lưu trên máy và trên Drive vẫn được giữ.'))return
+ access='';local.removeItem('lhlZip');local.removeItem('lhlVersion');buttons();statusDrive('Đã ngắt kết nối.')
+}
+function refreshCloud(){
+ if(access&&linked()&&!document.hidden&&!mode&&!syncing&&Date.now()-started>30000)syncDrive()
+}
+setInterval(refreshCloud,60000)
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&linked()&&local.getItem(prefix()+'pending'))syncDrive(true)
+ else refreshCloud()
+})
+buttons()
+if(local.lhlClient&&local.lhlPicker){$('driveBox').open=true;setup()}
+
 </script></html>
