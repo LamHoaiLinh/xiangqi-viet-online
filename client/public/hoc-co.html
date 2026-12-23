@@ -14,14 +14,39 @@ button:disabled{opacity:.5}.main,label{background:#09654f;color:white}button:act
 #msg{background:#fcf1d8;padding:10px;border-radius:10px;font-weight:650;margin:8px 0}
 #stats,#notes{white-space:pre-line;font-size:14px;margin:10px 0}#actions{margin-top:9px}#choices button{color:#98420a}
 [hidden]{display:none!important}@media(min-width:760px){article{display:grid;grid-template-columns:55% auto;gap:14px;align-items:start}#board{max-height:80vh}}
+
+#lib .row{justify-content:flex-start}
+#lib .row button,#lib .row label{flex:0 1 auto}
+#info{margin:10px 0;color:#52685f;font-size:14px}
+#info[aria-busy="true"]{color:#09654f;font-weight:650}
+#info[aria-busy="true"]::before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;border:2px solid #c9dcd2;border-top-color:#09654f;border-radius:50%;vertical-align:-1px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#info[aria-busy="true"]::before{animation:none}}
+#crumb{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:12px}
+#crumb button{min-height:38px;padding:6px 9px;background:transparent;color:#176451;font-size:14px;flex:0 1 auto}
+#crumb span{font-size:14px;color:#658178}
+#crumb [aria-current="page"]{font-weight:700;color:#153b32}
+#count{display:block;margin:0 0 6px}
+#list button{display:flex;align-items:center;gap:12px;margin:0;border-radius:0;background:transparent;border-bottom:1px solid #e4ebe5;min-height:56px;padding:11px 6px;text-align:left}
+#list button:first-child{border-top:1px solid #e4ebe5}
+#list button:active{background:#e8f2e9}
+#list .entry-icon{font-size:21px;flex:none;width:27px;text-align:center}
+#list .entry-body{flex:1;min-width:0;overflow-wrap:anywhere}
+#list strong{display:block;font-weight:600}
+#list small{display:block;line-height:1.3;margin-top:3px}
+#list .entry-next{font-size:21px;color:#82968c}
+#more{width:100%;margin:10px 0}
 </style>
 <header><a href="/">‹ Sảnh cờ</a><span>LUYỆN CỜ · LHL 1.0</span><button id="home">Thư viện</button></header>
 <section id="lib">
 <h2 id="heading">Kỳ phổ riêng</h2>
-<div class="row"><label>Chọn ZIP / CBL<input hidden type="file" id="file"></label><button id="up">Danh sách kho</button><button id="remove">Gỡ tệp</button></div>
-<p id="info">Chọn CBL.zip từ Drive hoặc ứng dụng Tệp. Dữ liệu được đọc trên thiết bị này.</p>
-<details><summary>Cập nhật từ Google Drive</summary>Lưu sửa đổi trong CCBridge, nén lại cùng cấu trúc thư mục, cập nhật phiên bản ZIP trên Drive riêng. Sau đó chọn lại tệp mới tại đây. Nếu Drive chưa hiện, tải tệp về trước. Tiến độ lưu trong trình duyệt này. Xóa dữ liệu trang sẽ mất tiến độ.</details>
-<input id="find" placeholder="Tìm thư viện hoặc tên ván…" type="search">
+
+<div class="row"><label><span id="importLabel">Chọn ZIP / CBL</span><input hidden type="file" id="file"></label><button id="up" disabled>‹ Lên một cấp</button><button id="remove" disabled>Gỡ tệp</button></div>
+<p id="info" role="status" aria-live="polite" aria-busy="false">Chọn CBL.zip từ Drive hoặc ứng dụng Tệp. Dữ liệu được đọc trên thiết bị này.</p>
+<details><summary>Cập nhật từ Google Drive</summary>Kho trên trang này là bản sao chỉ đọc, lưu trong trình duyệt. Sau khi sửa kỳ phổ trên CCBridge, nén lại thư mục CBL và cập nhật CBL.zip trên Drive. Bấm Cập nhật kho rồi chọn bản ZIP mới. Giữ nguyên đường dẫn và tên các tệp bên trong để giữ tiến độ của ván không thay đổi. Ván đã sửa có thể cần bắt đầu tiến độ mới. Không tự ghi ngược dữ liệu lên Drive. Nếu chọn từ Drive mất thời gian, hãy chờ trình chọn tệp đóng hoặc chọn ZIP đã lưu trên thiết bị.</details>
+<nav id="crumb" aria-label="Đường dẫn thư mục"></nav>
+<input id="find" placeholder="Tìm trong toàn bộ kho…" type="search">
+<small id="count" aria-live="polite"></small>
 <div id="list"></div><button id="more" hidden>Xem thêm</button>
 </section>
 <article hidden id="game">
@@ -35,32 +60,106 @@ button:disabled{opacity:.5}.main,label{background:#09654f;color:white}button:act
 <button id="reset">Xóa tiến độ ván này</button></details></aside></article>
 <script>
 'use strict'
-const $=id=>document.getElementById(id), say=s=>$('info').textContent=s,
+const $=id=>document.getElementById(id), say=(s,busy=false)=>{$('info').textContent=s;$('info').setAttribute('aria-busy',String(busy))},
 utf=new TextDecoder(),wide=new TextDecoder('utf-16le')
 function button(area,label,run,main=false){
  let el=document.createElement('button');el.textContent=label;el.onclick=run
  if(main)el.className='main';$(area).append(el);return el
 }
 let files=[],records=[],book,data,items,openItem,shown,db,archive,serial=0
+let directory=[],commonRoot=[],libraryView='folders',importing=false
+let folders=new Map()
+const sortNames=new Intl.Collator('vi',{numeric:true,sensitivity:'base'})
+const leafName=path=>path.replace(/\\/g,'/').split('/').pop()
+const foldText=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase().replace(/đ/g,'d')
+function makeFolders(){
+ folders=new Map()
+ function get(parts){
+ let key=JSON.stringify(parts)
+ if(!folders.has(key))folders.set(key,{children:new Map(),rows:[],total:0})
+ return folders.get(key)
+ }
+ for(let file of files){
+ file.parts=file.name.replace(/\\/g,'/').split('/').filter(s=>s&&s!=='.')
+ for(let i=0;i<file.parts.length;i++){
+ let f=get(file.parts.slice(0,i));f.total++
+ if(i===file.parts.length-1)f.rows.push(file)
+ else f.children.set(file.parts[i],file.parts.slice(0,i+1))
+ }
+ }
+ commonRoot=[]
+ while(true){
+ let f=get(commonRoot)
+ if(f.rows.length||f.children.size!==1)break
+ commonRoot=[...f.children.values()][0]
+ }
+}
+function showFolder(parts=commonRoot,scroll=false){
+ serial++;data=null;records=[];book=null;libraryView='folders';directory=parts.slice();$('find').value=''
+ $('heading').textContent=parts.at(-1)||'Kỳ phổ riêng'
+ $('find').placeholder='Tìm trong toàn bộ kho…'
+ crumbs();filter()
+ say(files.length+' thư viện · '+archive.name)
+ if(scroll)scrollTo(0,0)
+}
+function crumbs(){
+ let nav=$('crumb');nav.replaceChildren()
+ function link(label,fn,current){
+ let el=button('crumb',label,fn)
+ if(current)el.setAttribute('aria-current','page')
+ }
+ function separator(){
+ let el=document.createElement('span');el.textContent='›';nav.append(el)
+ }
+ if(!archive){$('up').disabled=true;return}
+ link('Kho cờ',()=>showFolder(commonRoot,true),directory.length===commonRoot.length&&libraryView==='folders')
+ for(let i=commonRoot.length;i<directory.length;i++){
+ separator();link(directory[i],()=>showFolder(directory.slice(0,i+1),true),i===directory.length-1&&libraryView==='folders')
+ }
+ if(libraryView==='games'&&book){separator();link(leafName(book.name),()=>{$('find').value='';filter()},true)}
+ $('up').disabled=libraryView==='folders'&&directory.length<=commonRoot.length
+}
 function list(rows,handler){
- items=rows;openItem=handler;$('find').value='';filter()
+ items=rows;openItem=handler;libraryView='games';$('find').value=''
+ $('find').placeholder='Tìm tên ván trong kỳ phổ…';crumbs();filter()
 }
 function filter(){
- let q=$('find').value.toLocaleLowerCase()
- shown=items?.filter(x=>x.name.toLocaleLowerCase().includes(q))||[]
- $('list').replaceChildren();more()
+ let q=foldText($('find').value.trim())
+ if(libraryView==='games'){
+ shown=(items||[]).filter(x=>foldText(x.name).includes(q)).map(x=>({type:'game',name:x.name,row:x}))
+ $('count').textContent=shown.length+' ván'
+ }else if(q){
+ shown=files.filter(x=>foldText(x.name).includes(q)).sort((a,b)=>sortNames.compare(a.name,b.name)).map(x=>({type:'file',name:leafName(x.name),detail:x.parts.slice(0,-1).join(' › '),row:x}))
+ $('count').textContent=shown.length+' kỳ phổ tìm thấy trong kho'
+ }else{
+ let f=folders.get(JSON.stringify(directory))
+ let dirs=f?[...f.children.entries()].sort((a,b)=>sortNames.compare(a[0],b[0])):[]
+ let rows=f?[...f.rows].sort((a,b)=>sortNames.compare(leafName(a.name),leafName(b.name))):[]
+ shown=dirs.map(([name,path])=>({type:'folder',name,path,detail:folders.get(JSON.stringify(path)).total+' kỳ phổ'})).concat(rows.map(x=>({type:'file',name:leafName(x.name),row:x})))
+ $('count').textContent=archive?dirs.length+' thư mục · '+rows.length+' kỳ phổ':''
+ }
+ $('list').replaceChildren()
+ if(!shown.length&&archive){let empty=document.createElement('small');empty.textContent='Không có kết quả.';$('list').append(empty);$('more').hidden=true;return}
+ more()
 }
 function more(){
  let i=$('list').childElementCount
- for(let row of shown.slice(i,i+60))button('list',row.name,()=>openItem(row))
- $('more').hidden=i+60>=shown.length
+ for(let row of (shown||[]).slice(i,i+60)){
+ let el=button('list','',()=>row.type==='folder'?showFolder(row.path,true):row.type==='file'?readBook(row.row):openItem(row.row))
+ let icon=document.createElement('span');icon.className='entry-icon';icon.textContent=row.type==='folder'?'📁':row.type==='file'?'📖':'♟';icon.setAttribute('aria-hidden','true')
+ let body=document.createElement('span');body.className='entry-body'
+ let title=document.createElement('strong');title.textContent=row.name;body.append(title)
+ if(row.detail){let sub=document.createElement('small');sub.textContent=row.detail;body.append(sub)}
+ let next=document.createElement('span');next.className='entry-next';next.textContent='›';next.setAttribute('aria-hidden','true')
+ el.append(icon,body,next)
+ }
+ $('more').hidden=i+60>=(shown||[]).length
 }
 $('more').onclick=more;$('find').oninput=filter
 function catalog(){
- serial++;data=null;records=[];$('heading').textContent='Kỳ phổ riêng'
- list(files,readBook);say(files.length+' thư viện · '+archive.name)
+ makeFolders();showFolder(commonRoot,true);$('importLabel').textContent='Cập nhật kho';$('remove').disabled=false
 }
-$('up').onclick=()=>archive&&catalog()
+$('up').onclick=()=>{if(!archive||importing)return;if(libraryView==='games')showFolder(directory,true);else if(directory.length>commonRoot.length)showFolder(directory.slice(0,-1),true);else if($('find').value)showFolder(commonRoot,true)}
 async function index(file){
  let rows=[]
  if(/\.cbl$/i.test(file.name))rows.push({name:file.name,raw:file})
@@ -82,7 +181,8 @@ async function index(file){
  files=rows;archive=file;catalog()
 }
 async function readBook(row){
- let id=++serial;say('Đang mở thư viện…')
+ if(importing)return
+ let id=++serial;say('Đang mở kỳ phổ '+leafName(row.name)+'…',true)
  try{
  if(row.size>128*1024*1024||row.method&&row.method!==8)throw Error()
  let buf=await (row.method?new Response(row.raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))):row.raw).arrayBuffer()
@@ -92,9 +192,9 @@ async function readBook(row){
  if(bytes[p+1]===67&&bytes[p+19]===2&&utf.decode(bytes.subarray(p,p+15))==='CCBridge Record'){
  games.push({p,name:(games.length+1)+'. '+wide.decode(bytes.subarray(p+180,p+308)).split('\0')[0]});p+=2213}}
  if(!games.length)throw Error()
- data=bytes;book=row;records=games;$('heading').textContent=row.name
- say(games.length+' ván');list(games,start)
- }catch{say('Không đọc được CBL. Hãy thử trình duyệt mới hoặc chọn trực tiếp tệp CBL phiên bản 2.')}
+ data=bytes;book=row;records=games;directory=row.parts.slice(0,-1);$('heading').textContent=leafName(row.name)
+ say(games.length+' ván');list(games,start);scrollTo(0,0)
+ }catch{if(id!==serial)return;say('Không đọc được CBL. Hãy thử trình duyệt mới hoặc chọn trực tiếp tệp CBL phiên bản 2.')}
 }
 function persist(file){
  if(!db){say('Chưa lưu được tệp trên máy. Bạn vẫn có thể học phiên này.');return}
@@ -103,14 +203,17 @@ function persist(file){
  tx.onabort=()=>say('Không thể lưu kho trên thiết bị.')
 }
 $('file').onchange=async e=>{
- let f=e.target.files[0];if(!f)return;e.target.value=''
- try{await index(f);persist(f)}catch{say('Hãy chọn ZIP chứa CBL hoặc tệp .cbl.')}
+ let f=e.target.files[0];if(!f||importing)return;e.target.value=''
+ importing=true;serial++;$('file').disabled=true;$('up').disabled=true;$('remove').disabled=true;$('list').inert=true;$('crumb').inert=true;$('find').disabled=true;$('more').disabled=true
+ say('Đang đọc '+f.name+' ('+(f.size/1048576).toFixed(1)+' MB)…',true)
+ try{await index(f);persist(f)}catch{say('Không đọc được kho mới. Hãy chọn ZIP chứa CBL hoặc tệp .cbl.')}
+ finally{importing=false;$('file').disabled=false;$('remove').disabled=!archive;$('list').inert=false;$('crumb').inert=false;$('find').disabled=false;$('more').disabled=false;crumbs()}
 }
-$('remove').onclick=()=>{if(confirm('Gỡ bản lưu trên máy và giữ tiến độ?')){persist(null)}}
+$('remove').onclick=()=>{if(!importing&&confirm('Gỡ bản lưu trên máy và giữ tiến độ?')){persist(null)}}
 try{let req=indexedDB.open('lhl-1',1)
 req.onupgradeneeded=()=>req.result.createObjectStore('zip')
 req.onsuccess=()=>{db=req.result;let g=db.transaction('zip').objectStore('zip').get(1)
-g.onsuccess=()=>{if(!archive&&g.result)index(g.result).catch(()=>say('Chọn lại tệp.'))}}}catch{}
+g.onsuccess=async()=>{if(!archive&&!importing&&g.result){importing=true;$('file').disabled=true;say('Đang mở kho đã lưu trên thiết bị…',true);try{await index(g.result)}catch{say('Không mở được kho đã lưu. Chọn lại tệp.')}finally{importing=false;$('file').disabled=false;crumbs()}}}}}catch{}
 function parse(bytes){
  let v=new DataView(bytes.buffer,bytes.byteOffset,bytes.length),stack=[],nodes=[],parent=null
  for(let p=2214;p+4<=bytes.length;){
@@ -137,6 +240,7 @@ function save(){
 function stop(){clearTimeout(timer);running=false}
 function manual(){stop();mode='view';selected=-1;hint=0;dirty=false;notice='';draw()}
 async function start(row){
+ if(importing)return
  let seq=++serial
  try{
  let bytes=data.subarray(row.p),game=parse(bytes)
@@ -157,7 +261,8 @@ async function start(row){
  $('title').textContent=row.name;$('lib').hidden=true;$('game').hidden=false;manual();scrollTo(0,0)
  }catch{say('Ván này không đọc được hoặc trình duyệt đang chặn lưu trữ.')}
 }
-$('home').onclick=$('back').onclick=()=>{stop();$('lib').hidden=false;$('game').hidden=true;mode='';serial++}
+$('home').onclick=()=>{stop();$('lib').hidden=false;$('game').hidden=true;mode='';if(archive&&!importing)showFolder(commonRoot,true)}
+$('back').onclick=()=>{stop();$('lib').hidden=false;$('game').hidden=true;mode='';serial++;scrollTo(0,0)}
 $('flip').onclick=()=>{flip=!flip;draw()}
 $('reset').onclick=()=>{if(confirm('Xóa cả tiến độ ôn và luyện nhớ của ván này?')){state={scores:{},rounds:{}};n=nodes[0];manual()}}
 function boardAt(t){
