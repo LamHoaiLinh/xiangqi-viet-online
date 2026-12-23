@@ -48,6 +48,27 @@ input,select{font-size:16px}
 #cloudStatus{display:block;font-size:13px;overflow-wrap:anywhere}
 #game:not([hidden])~#driveBox{display:none}
 @media(max-width:759px){#game aside{padding:10px}#game .row{flex-wrap:nowrap}#game .row button{font-size:14px}#game #msg{min-height:43px}#game #choices:empty{display:none}}
+#notePanel{background:#fff7df;border-left:4px solid #b27627;border-radius:10px;padding:8px 12px;margin-bottom:10px;color:#402f18}
+#notePanel .row{color:#80501c;font-size:14px}
+#notePanel button{background:transparent;color:inherit;padding:5px 6px;min-height:36px;font-size:14px;text-decoration:underline}
+#notes,#fullNote{white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.5 system-ui;margin:0}
+#notes{max-height:clamp(96px,18svh,215px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+#noteDialog{width:min(92vw,620px);border:0;border-radius:16px;color:#153b32;background:#fffdf6;padding:16px}
+#noteDialog::backdrop{background:#08291f88}
+#fullNote{max-height:65svh;overflow:auto;overscroll-behavior:contain;margin-top:12px}
+@media(min-width:760px),(orientation:landscape) and (min-width:540px){
+ #game{display:grid;grid-template-columns:minmax(0,55fr) minmax(0,45fr);align-items:start;gap:12px}
+ #game>div{position:sticky;top:4px}
+ #board{max-height:calc(100svh - 68px)}
+ #notes{max-height:clamp(100px,34svh,350px)}
+}
+@media(orientation:landscape) and (max-height:540px){
+ body:has(#game:not([hidden])){padding:5px}
+ body:has(#game:not([hidden])) header{display:none}
+ #game{gap:7px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ #game aside{padding:9px}
+ #game .row button{padding:5px;font-size:14px}
+}
 </style>
 <header><a href="/">‹ Sảnh cờ</a><span>LUYỆN CỜ · LHL 1.0</span><button id="home">Thư viện</button></header>
 <details id="driveBox"><summary>Google Drive riêng</summary>
@@ -73,9 +94,11 @@ input,select{font-size:16px}
 <article hidden id="game">
 <div><div class="row"><button id="back">‹ Ván khác</button><b id="turn"></b><button id="flip">Đảo bàn</button></div>
 <svg id="board" viewBox="-32 -32 480 532"></svg></div>
-<aside><b id="title"></b><div role="status" id="msg"></div>
+<aside><div hidden id="notePanel"><div class="row"><strong id="noteLabel"></strong><button id="expandNote">Đọc rộng</button></div><div id="notes" tabindex="0"></div></div>
+<dialog id="noteDialog" aria-labelledby="dialogLabel"><div class="row"><strong id="dialogLabel"></strong><button id="closeNote">Đóng</button></div><div id="fullNote"></div></dialog>
+<b id="title"></b><div role="status" id="msg"></div>
 <nav id="choices"></nav><nav id="actions"></nav>
-<div id="stats"></div><div id="notes"></div>
+<div id="stats"></div>
 <details id="settings"><summary>Tốc độ và tiến độ</summary>
 <p>Chờ mỗi nước <select id="speed"><option>0.5</option><option>1</option><option selected>2</option><option>3</option><option>5</option><option>10</option></select> giây</p>
 <button id="reset">Xóa tiến độ ván này</button></details></aside></article>
@@ -424,12 +447,33 @@ function auto(){
  n=pick(n.c,(m,i)=>fresh?weights[i]:priority(m));arrive()
  },650)
 }
+let lastNoteNode
+function renderNote(){
+ const body=mode==='train'?'':(n.note||'').trim()
+ $('notePanel').hidden=!body
+ $('noteLabel').textContent=n.parent?'Ghi chú nước đi':'Ghi chú đầu ván'
+ if(lastNoteNode!==n||$('notes').textContent!==body){
+  $('notes').textContent=body
+  $('notes').scrollTop=0
+  lastNoteNode=n
+ }
+}
+$('expandNote').onclick=()=>{
+ if(mode==='train'||$('notePanel').hidden)return
+ if(mode==='review'&&running)pause()
+ $('dialogLabel').textContent=$('noteLabel').textContent
+ $('fullNote').textContent=$('notes').textContent
+ $('noteDialog').showModal()
+ $('fullNote').scrollTop=0
+}
+$('closeNote').onclick=()=>$('noteDialog').close()
+$('noteDialog').onclose=()=>{$('fullNote').textContent=''}
 function draw(){
  pos=boardAt(n);paint()
  let c=n.c.length,turn=c?pos[n.c[0].a]>>4:0
  $('turn').textContent=turn?(turn===1?'Đỏ':'Đen')+' đi':'Cuối biến'
  $('actions').replaceChildren();$('choices').replaceChildren()
- $('notes').textContent=mode==='train'?'':n.note
+ renderNote()
  let action=(...a)=>button('actions',...a),msg='',stats=''
  if(mode==='view'){
  msg=c>1?'Chạm mũi tên hoặc chọn một trong '+c+' biến':c?'Xem kỳ phổ':'Đã hết biến'
@@ -467,6 +511,7 @@ function draw(){
  $('msg').textContent=notice||msg;$('stats').textContent=stats;save()
 }
 document.onkeydown=e=>{
+ if($('noteDialog').open)return
  if(!mode||e.target.matches('input,select,textarea')||e.ctrlKey||e.altKey||e.metaKey)return
  let k=e.key
  if(k==='Escape')manual()
