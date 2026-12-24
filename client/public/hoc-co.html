@@ -1,6 +1,6 @@
 <!doctype html><html lang="vi"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; worker-src blob:; script-src 'unsafe-inline' https://accounts.google.com https://apis.google.com https://*.gstatic.com; style-src 'unsafe-inline' https://accounts.google.com; connect-src https://www.googleapis.com https://accounts.google.com https://apis.google.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://*.googleusercontent.com; img-src data: https://*.gstatic.com https://*.google.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; worker-src blob:; script-src 'unsafe-inline' https://accounts.google.com https://apis.google.com https://*.gstatic.com; style-src 'unsafe-inline' https://accounts.google.com; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://apis.google.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://*.googleusercontent.com; img-src data: https://*.gstatic.com https://*.google.com; base-uri 'none'; form-action 'none'">
 <title>Luyện cờ · LHL 1.0</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:960px;background:#f6f4ed;color:#153b32;font:16px/1.45 system-ui;padding:12px}
@@ -119,7 +119,7 @@ input,select{font-size:16px}
 #studyAI header,#studyAI div{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;margin:4px 0}
 #studyAI header{justify-content:space-between}
 #studyAI button{padding:7px;min-height:36px;font-size:14px;touch-action:manipulation}
-#studyAI #anList{display:block;max-height:32vh;overflow:auto}
+#studyAI header b{color:#075e50;font-size:14px}#studyAI #anStat{background:#edf5ef;border-radius:9px;padding:6px}#studyAI #anAct{position:sticky;bottom:0;background:#fafcf9;padding:4px 0}#studyAI #anList{display:block;max-height:32vh;overflow:auto}
 #anList button{width:100%;margin-bottom:3px;display:flex;justify-content:space-between}
 #anList .chosen{background:#d4edbc}
 #studyAI #anPV{font-size:14px;max-height:78px;overflow:auto;display:block}
@@ -127,20 +127,20 @@ input,select{font-size:16px}
 </style>
 <header><a href="/">‹ Sảnh cờ</a><button class="main" id="quickBot">Đấu máy</button><button id="home">Thư viện</button></header>
 <details id="driveBox"><summary>Google Drive riêng</summary>
-<div class="row"><button id="loginDrive" class="main">Đăng nhập Google</button><button id="chooseZip">Chọn ZIP trên Drive</button><button id="syncNow">Đồng bộ ngay</button><button id="unlink">Ngắt kết nối</button></div>
+<div class="row"><button id="loginDrive" class="main">Đăng nhập Google</button><button id="chooseZip">Chọn ZIP / CBL trên Drive</button><button id="syncNow">Đồng bộ ngay</button><button id="unlink">Ngắt kết nối</button></div>
 <small id="cloudStatus" role="status">Thiết lập kết nối lần đầu trong Cấu hình Google.</small>
 <details id="config"><summary>Cấu hình Google</summary>
 <p>Bật Drive API và Google Picker API trong cùng dự án Google Cloud. Tạo OAuth Client ID loại Web với nguồn JavaScript là https://xiangqi-viet-online.onrender.com và API key giới hạn theo trang web này cho Google Picker. Không điền Client Secret.</p>
 <input id="clientId" placeholder="OAuth Client ID web" aria-label="OAuth Client ID" autocomplete="off" autocapitalize="off" spellcheck="false">
 <input id="pickerKey" placeholder="API key cho Google Picker" aria-label="API key Picker" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button id="saveConfig">Lưu cấu hình trên máy</button></details>
-<p>Chọn cùng một ZIP trên các thiết bị của bạn. Trang chỉ đọc ZIP và lưu tiến độ trong vùng dữ liệu ứng dụng của Google Drive. Khi còn phiên đăng nhập, thư viện kiểm tra bản mới mỗi phút. Về thư viện trước khi chuyển máy. Nếu cùng ôn một ván trên hai máy, lần lưu mới hơn của từng chế độ được ưu tiên.</p></details>
+<p>Chọn cùng tệp CBL hoặc ZIP trên các thiết bị. Lưu biến lên Drive tạo bản sao trước khi ghi. Tiến độ ở vùng dữ liệu ứng dụng riêng. Khi còn phiên đăng nhập, thư viện kiểm tra bản mới mỗi phút. Về thư viện trước khi chuyển máy. Nếu cùng ôn một ván trên hai máy, lần lưu mới hơn của từng chế độ được ưu tiên.</p></details>
 <section id="lib">
 <h2 id="heading">Kỳ phổ riêng</h2>
 
 <div class="row"><label><span id="importLabel">Chọn ZIP / CBL</span><input hidden type="file" id="file"></label><button id="up" disabled>‹ Lên một cấp</button><button id="remove" disabled>Gỡ tệp</button></div>
-<p id="info" role="status" aria-live="polite" aria-busy="false">Chọn CBL.zip từ Drive hoặc ứng dụng Tệp. Dữ liệu được đọc trên thiết bị này.</p>
-<details><summary>Cách cập nhật kho</summary>Sửa trên CCBridge rồi nén lại với cùng cấu trúc và tải phiên bản mới lên đúng tệp ZIP cũ trên Drive. Nếu chưa kết nối Google, hãy chọn lại ZIP thủ công. Ván thay đổi có thể bắt đầu tiến độ mới. Tiến độ web tách riêng với phần mềm Windows.</details>
+<p id="info" role="status" aria-live="polite" aria-busy="false">Chọn CBL.zip từ Drive hoặc ứng dụng Tệp. Khi phân tích hoặc đấu cấp 15, chỉ thế cờ và thông số tìm kiếm được gửi tới máy chủ Pikafish.</p>
+<details><summary>Cách cập nhật kho</summary>Để sửa trên cả hai máy, chọn trực tiếp tệp CBL đã đồng bộ. Với ZIP, sửa trên CCBridge rồi nén lại với cùng cấu trúc và tải phiên bản mới lên đúng tệp ZIP cũ trên Drive. Nếu chưa kết nối Google, hãy chọn lại ZIP thủ công. Ván thay đổi có thể bắt đầu tiến độ mới. Tiến độ web tách riêng với phần mềm Windows.</details>
 <nav id="crumb" aria-label="Đường dẫn thư mục"></nav>
 <input id="find" placeholder="Tìm trong toàn bộ kho…" type="search">
 <small id="count" aria-live="polite"></small>
@@ -287,7 +287,7 @@ function catalog(){
  makeFolders();showFolder(commonRoot,true);$('importLabel').textContent='Cập nhật kho';$('remove').disabled=false
 }
 $('up').onclick=()=>{if(!archive||importing)return;if(libraryView==='games')showFolder(directory,true);else if(directory.length>commonRoot.length)showFolder(directory.slice(0,-1),true);else if($('find').value)showFolder(commonRoot,true)}
-async function index(file){
+async function index(file,keep=false){
  let rows=[]
  if(/\.cbl$/i.test(file.name))rows.push({name:file.name,raw:file})
  else{
@@ -305,7 +305,7 @@ async function index(file){
  p+=46+u(p+28)+u(p+30)+u(p+32)
  }}
  if(!rows.length)throw Error()
- files=rows;archive=file;catalog();window.dispatchEvent(new Event("lhl-library-loaded"))
+ files=rows;archive=file;if(keep)makeFolders();else catalog();window.dispatchEvent(new Event("lhl-library-loaded"))
 }
 async function readBook(row){
  if(importing)return
@@ -370,7 +370,7 @@ async function start(row){
  if(importing)return
  let seq=++serial
  try{
- let bytes=data.subarray(row.p,records[records.indexOf(row)+1]?.p),game=parse(bytes)
+ activeOffset=row.p;let bytes=data.subarray(row.p,records[records.indexOf(row)+1]?.p),game=parse(bytes)
  let hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes.subarray(0,game.length)))).join('-')
  if(seq!==serial)return
  nodes=game.nodes;initial=game.initial;let position=initial.slice(),prev=nodes[0]
@@ -714,7 +714,7 @@ $('loginDrive').onclick=()=>{
  access=r.access_token;until=Date.now()+Number(r.expires_in)*1000-30000
  buttons()
  if(linked())syncDrive()
- else statusDrive('Đã kết nối. Bấm Chọn ZIP trên Drive.')
+ else statusDrive('Đã kết nối. Bấm Chọn ZIP / CBL trên Drive.')
  }}).requestAccessToken({prompt:linked()?'':'select_account'})
 }
 $('chooseZip').onclick=()=>{
@@ -726,7 +726,7 @@ $('chooseZip').onclick=()=>{
  if(r.action!=='picked')return
  let doc=r.docs[0]
  if(mode){statusDrive('Hãy quay về thư viện để chọn ZIP.');return}
- if(!idOK(doc.id)||!/[.]zip$/i.test(doc.name)){statusDrive('Hãy chọn tệp ZIP.');return}
+ if(!idOK(doc.id)||!/[.](zip|cbl)$/i.test(doc.name)){statusDrive('Hãy chọn ZIP hoặc CBL.');return}
  if(linked()&&linked()!==doc.id&&local.getItem(prefix()+'pending')){statusDrive('Đồng bộ tiến độ trước khi đổi kho.');return}
  syncDrive(false,doc.id)
  }).build()
@@ -791,7 +791,7 @@ async function syncProgress(pushOnly){
 }
 async function syncDrive(pushOnly=false,id=linked()){
  if(!idOK(id)||!access)return
- if(syncing||importing){if(pushOnly)queuePush();return}
+ if(driveBusy||syncing||importing){if(pushOnly)queuePush();return}
  if(mode&&!pushOnly){statusDrive('Về thư viện để nhận kho và tiến độ mới.');pushOnly=true}
  syncing=true;buttons()
  if(!pushOnly){$('lib').inert=true;serial++}
@@ -799,13 +799,13 @@ async function syncDrive(pushOnly=false,id=linked()){
  statusDrive('Đang đồng bộ…')
  if(!pushOnly){
  let meta=await (await request(base+'/'+id+'?fields=id,name,version,size,trashed')).json()
- if(meta.trashed||!/[.]zip$/i.test(meta.name))throw Error('Chọn lại ZIP đang dùng.')
+ if(meta.trashed||!/[.](zip|cbl)$/i.test(meta.name))throw Error('Chọn lại ZIP hoặc CBL.')
  let stamp=id+'/'+meta.version
  if(!archive||local.lhlVersion!==stamp||linked()!==id){
  statusDrive('Đang nhận ZIP mới từ Drive…')
  let blob=await (await request(base+'/'+id+'?alt=media')).blob()
  if(blob.size!==Number(meta.size))throw Error('Tệp tải chưa đủ. Hãy thử lại.')
- let fresh=new File([blob],meta.name,{type:'application/zip'})
+ let fresh=new File([blob],meta.name,{type:/[.]zip$/i.test(meta.name)?'application/zip':'application/octet-stream'})
  await index(fresh)
  local.lhlZip=id;local.removeItem('lhlVersion')
  if(db){
@@ -1148,7 +1148,7 @@ function think(){
  try{
   if(!worker)worker=makeWorker()
   worker.onerror=e=>errorBot('Không khởi động được máy · Thử tải lại trang')
-  worker.onmessage=({data:x})=>{
+  worker.onmessage=async({data:x})=>{
    if(job!==id||!D.open)return
    if(x.error)return errorBot(x.error)
    if(x.progress){message('Đang đọc book '+x.progress+' / '+x.total);return}
@@ -1156,12 +1156,19 @@ function think(){
    if(x.id!==id)return
    clearTimeout(timeout)
    if(x.end){waiting=false;finished=true;message(name(3-s)+' thắng');render();return}
+   if(!x.file&&config.level===15){
+    message('Pikafish · Đang tính…')
+    try{await pikaRequest({board:b,side:s,depth:config.depth,quick:true,ms:config.ms},AbortSignal.timeout(11000),list=>{
+     if(list[0]){x.m=list[0].pv[0];x.done=list[0].d;x.pika=true}
+    })}catch{}
+    if(job!==id||!D.open)return
+   }
    let a=x.m/90|0,t=x.m%90
    if(!R.legal(b,s,a,t))return errorBot('Không khớp thế cờ · Chạm Tiếp tục')
    timeout=setTimeout(()=>{
     if(job!==id||!D.open)return
     waiting=false
-    let label=x.file?'Book · '+leafName(x.file):(rows.length?'Out book':'Máy LHL')+' · Độ sâu '+x.done
+    let label=x.file?'Book · '+leafName(x.file):(rows.length?'Out book · ':'')+(x.pika?'Pikafish':'Máy LHL')+' · Độ sâu '+x.done
     if(x.file)source=x.file
     else source=rows.length?(x.unused?'Bỏ qua '+x.unused+' mục lỗi':''):''
     after(a,t,label)
@@ -1276,6 +1283,158 @@ window.duelHere=()=>openBot(true)
 window.addEventListener("lhl-library-loaded",()=>{if(D.open&&!current&&!history.length&&!waiting){gameRows=files.slice();catalogRef=files;terminate();if(!P.hidden)paths();if(!paused){message("Đã nhận thư viện · "+files.length+" tệp");think()}}})
 if(location.hash==='#dau-may')openBot(false)
 })()
+let activeOffset=-1,driveBusy=false
+function branchBytes(src,rec,path){
+ const fail=()=>{throw Error('Không xác minh được nhánh CBL. Chưa ghi tệp.')}
+ let v=new DataView(src.buffer,src.byteOffset,src.length),u=i=>v.getUint32(i,true)
+ if(utf.decode(src.slice(0,15))!=='CCBridgeLibrary'||u(16)!==3||src[rec+19]!==2)fail()
+ let slots=u(60),start=66624+276*slots,ix=-1
+ for(let j=0;j<slots;j++){
+ let p=66624+276*j
+ if(start===rec&&u(p)===7)ix=p
+ if(u(p+12)>4096*u(p+8))fail()
+ start+=4096*u(p+8)
+ }
+ if(ix<0||start!==src.length)fail()
+ let len=u(ix+12),blocks=u(ix+8),game=parse(src.subarray(rec,rec+len))
+ if(game.length!==len)fail()
+ let t=game.nodes[0],i=0,b=game.initial.slice(),R=rules(),s=t.c.length?b[t.c[0].a]>>4:u(rec+2112)
+ for(let m of path){
+ if(!R.legal(b,s,m/90|0,m%90))fail()
+ R.play(b,m);s=3-s
+ }
+ for(;i<path.length;i++){
+ let arr=t.c.filter(x=>x.a*90+x.b===path[i])
+ if(arr.length>1)fail()
+ if(!arr.length)break
+ t=arr[0]
+ }
+ if(i===path.length)return null
+ let extra=(path.length-i)*4,grow=Math.max(0,Math.ceil((len+extra)/4096)-blocks)*4096
+ let offsets=[],pos=rec+2214
+ for(let node of game.nodes){offsets.push(pos);pos+=4+(src[pos]&4?4+u(pos+4):0)}
+ offsets.push(pos)
+ let at=offsets[t.end+1],edge=rec+4096*blocks,out=new Uint8Array(src.length+grow)
+ out.set(src.subarray(0,at));out.set(src.subarray(at,rec+len),at+extra)
+ out.set(src.subarray(rec+len+extra,edge),rec+len+extra<=edge?rec+len+extra:edge)
+ out.set(src.subarray(edge),edge+grow)
+ if(t.c.length)out[offsets[t.c.at(-1).id]]|=2
+ else out[offsets[t.id]]&=254
+ for(;i<path.length;i++,at+=4)out.set([+(i===path.length-1),0,path[i]/90|0,path[i]%90],at)
+ let w=new DataView(out.buffer);w.setUint32(ix+8,blocks+grow/4096,true);w.setUint32(ix+12,len+extra,true)
+ let check=parse(out.subarray(rec,rec+len+extra))
+ if(check.length!==len+extra||check.nodes.length!==game.nodes.length+extra/4)fail()
+ for(let x of game.nodes){
+ let y=check.nodes[x.id+(x.id>t.end?extra/4:0)]
+ if(x.a!==y.a||x.b!==y.b||x.note!==y.note||x.c.some((z,j)=>y.c[j]?.id!==z.id+(z.id>t.end?extra/4:0)))fail()
+ }
+ return out
+}
+function crc32(arr){
+ let crc=-1
+ for(let c of arr){crc^=c;for(let j=0;j<8;j++)crc=crc>>>1^((crc&1)?0xedb88320:0)}
+ return (crc^-1)>>>0
+}
+async function zipEdit(file,name,expected,updated){
+ let buf=await file.arrayBuffer(),v=new DataView(buf),u=i=>v.getUint16(i,true),d=i=>v.getUint32(i,true),end=buf.byteLength-22
+ const fail=()=>{throw Error('ZIP không tương thích hoặc nội dung CBL đã đổi. Hãy đồng bộ lại.')}
+ while(end>=0&&d(end)!==0x06054b50)end--
+ if(end<0||u(end+4)||u(end+6)||u(end+10)===65535||end+22+u(end+20)!==buf.byteLength)fail()
+ let dir=d(end+16),p=dir,hits=[],all=[]
+ for(let j=0;j<u(end+10);j++){
+ if(d(p)!==0x02014b50)fail()
+ all.push(p)
+ if(utf.decode(buf.slice(p+46,p+46+u(p+28)))===name)hits.push(p)
+ p+=46+u(p+28)+u(p+30)+u(p+32)
+ }
+ if(p!==end||hits.length!==1)fail()
+ let c=hits[0],h=d(c+42),a=h+30+u(h+26)+u(h+28),z=a+d(c+20)
+ if(d(h)!==0x04034b50||u(c+8)&1||![0,8].includes(u(c+10))||d(c+24)!==expected.length||d(c+16)!==crc32(expected))fail()
+ if(u(c+8)&8)z+=d(z)===0x08074b50?16:12
+ if(z>dir||all.some(i=>i!==c&&d(i+42)>=h&&d(i+42)<z))fail()
+ let raw=new Blob([buf.slice(a,a+d(c+20))])
+ let bytes=new Uint8Array(await (u(c+10)?new Response(raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))):raw).arrayBuffer())
+ if(bytes.length!==expected.length||!bytes.every((x,i)=>x===expected[i]))fail()
+ let body=new Blob([updated]),method=0
+ try{body=await new Response(body.stream().pipeThrough(new CompressionStream('deflate-raw'))).blob();method=8}catch{}
+ let shift=body.size-(z-a),crc=crc32(updated)
+ for(let i of all)if(d(i+42)>h)v.setUint32(i+42,d(i+42)+shift,true)
+ for(let i of [h,c+2]){
+ v.setUint16(i+6,u(i+6)&~14,true);v.setUint16(i+8,method,true)
+ v.setUint32(i+14,crc,true);v.setUint32(i+18,body.size,true);v.setUint32(i+22,updated.length,true)
+ }
+ v.setUint32(end+16,dir+shift,true)
+ return new File([buf.slice(0,a),body,buf.slice(z)],file.name,{type:'application/zip'})
+}
+async function writeBranch(path){
+ const id=linked(),old=local.lhlVersion,source=archive,original=data,rec=activeOffset,filename=book.name
+ if(!idOK(id)||!old||syncing||driveBusy)throw Error('Đợi đồng bộ Drive rồi thử lại.')
+ driveBusy=true
+ try{
+ const meta=async()=>{let r=await request(base+'/'+id+'?fields=id,name,version,trashed,capabilities(canEdit)')
+ let info=await r.json()
+ if(info.trashed||!info.capabilities?.canEdit||id+'/'+info.version!==old||source!==archive||linked()!==id||original!==data)throw Error('Kho đã đổi hoặc thiếu quyền sửa. Hãy đồng bộ lại.')
+ return {info,tag:r.headers.get('ETag')}}
+ let {info}=await meta()
+ if(info.name!==source.name)throw Error('Tên tệp đã đổi. Đồng bộ lại.')
+ const remote=await request(base+'/'+id+'?alt=media')
+ const before=new Uint8Array(await remote.arrayBuffer())
+ const currentBytes=new Uint8Array(await source.arrayBuffer())
+ if(before.length!==currentBytes.length||!before.every((v,i)=>v===currentBytes[i]))throw Error('Kho trên Drive đã đổi. Đồng bộ lại trước khi lưu.')
+ let next=branchBytes(original,rec,path)
+ if(!next)return
+ let direct=/[.]cbl$/i.test(source.name)
+ let output=direct?new File([next],source.name,{type:'application/octet-stream'}):await zipEdit(source,filename,original,next)
+ let backup=await (await request(base+'/'+id+'/copy?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'LHL-backup-'+Date.now()+'-'+info.name})})).json()
+ if(!backup.id)throw Error('Không tạo được bản sao Drive.')
+ let {tag}=await meta()
+ if(!tag)tag=remote.headers.get('ETag')
+ let reply=await request('https://www.googleapis.com/upload/drive/v3/files/'+id+'?uploadType=media&fields=id,version,size',{method:'PATCH',body:output,headers:{'Content-Type':output.type,...(tag?{'If-Match':tag}:{})}})
+ let result=await reply.json()
+ local.removeItem('lhlVersion')
+ if(result.id!==id||Number(result.size)!==output.size||!result.version)throw Error('Chưa xác minh được bản tải lên. Kiểm tra Drive trước khi lưu tiếp.')
+ let shift=next.length-original.length
+ for(let row of records)if(row.p>rec)row.p+=shift
+ data=next
+ await index(output,true)
+ book=files.find(f=>f.name===filename)
+ if(db){await new Promise((ok,no)=>{let tx=db.transaction('zip','readwrite');tx.objectStore('zip').put(output,1);tx.oncomplete=ok;tx.onabort=no});local.lhlVersion=id+'/'+result.version}
+ }finally{driveBusy=false}
+}
+async function pikaRequest(payload,signal,receive){
+ let r=await fetch('/api/pikafish',{method:'POST',signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({...payload,board:Array.from(payload.board)})})
+ if(!r.ok)throw Error('Máy bận')
+ let reader=r.body.pipeThrough(new TextDecoderStream()).getReader(),buf='',last
+ while(true){
+ let {value,done}=await reader.read();if(done)break
+ let lines=(buf+value).split('\n');buf=lines.pop()
+ for(let line of lines)if(line){
+ last=JSON.parse(line)
+ if(!payload.quick)receive(last)
+ }
+ }
+ if(!last)throw Error('Không có kết quả')
+ if(payload.quick)receive(last)
+}
+function analysisEngine(url,receive,status){
+ let cancel,localWorker,closed=false
+ return {terminate(){closed=true;cancel?.abort();localWorker?.terminate()},async postMessage(msg){
+ if(closed)return
+ cancel=new AbortController()
+ try{
+ status('Pikafish · Đang kết nối')
+ await pikaRequest(msg,cancel.signal,list=>{if(!closed){status('Pikafish · '+(msg.quick?'Nhanh':'Phân tích'));receive(list)}})
+ }catch{
+ if(closed)return
+ status('Máy LHL · Dự phòng')
+ localWorker??=new Worker(url)
+ localWorker.onmessage=e=>{if(!closed)receive(e.data)}
+ localWorker.onerror=()=>status('Không chạy được máy')
+ localWorker.postMessage(msg)
+ }
+ }}
+}
+
 function addLine(path){
  let t=nodes[0],b=initial.slice(),R=rules(),s=t.side||1
  for(let m of path){
@@ -1327,7 +1486,7 @@ function analysisWeb(){
  let D=document.createElement('dialog')
  D.id='studyAI'
  D.innerHTML=`<section><svg viewBox="-34 -34 484 536"></svg><div id="anNav"></div></section><section>
- <header><b>Phân tích · LHL</b><button id="aclose">Đóng</button></header>
+ <header><b>Pikafish · Phân tích</b><button id="aclose">Đóng</button></header>
  <div id="anTabs"></div><div id="anStat"></div><div id="anList"></div><div id="anPV"></div><div id="anAct"></div></section>`
  document.body.append(D);D.showModal()
  const R=rules(),svg=D.querySelector('svg'),L=$('anList'),A=$('anAct'),P=$('anPV'),S=$('anStat'),T=$('anTabs'),N=$('anNav')
@@ -1339,8 +1498,12 @@ function analysisWeb(){
  function btn(box,label,fn,on=false){let b=document.createElement('button');b.textContent=label;b.className=on?'main':'';b.onclick=fn;box.append(b);return b}
  function score(v){return '<b style="color:'+(v>0?'#bb211c':'#151515')+'">'+(v>0?'+':'')+v+' · '+(v>0?'Đỏ ưu':v<0?'Đen ưu':'Cân bằng')+'</b>'}
  function stopAI(){worker?.terminate();worker=null;clearInterval(clock);playing=false}
- function start(cb){stopAI();worker=new Worker(url);let w=worker;w.onmessage=e=>{if(worker===w&&D.open)cb(e.data)};w.onerror=()=>S.textContent='Máy gặp lỗi. Chọn lại Thế hiện tại.'}
- function position(){let b=boardAt(base),s=side(base);for(let m of trial.concat(preview?.slice(0,at)||[])){R.play(b,m);s=3-s}return {b,s}}
+ function start(cb){
+ stopAI()
+ let w=worker=analysisEngine(url,list=>{if(worker===w&&D.open)cb(list)},label=>{if(D.open)D.querySelector('header b').textContent=label})
+ }
+ D.oncancel=e=>{if(driveBusy)e.preventDefault()}
+  function position(){let b=boardAt(base),s=side(base);for(let m of trial.concat(preview?.slice(0,at)||[])){R.play(b,m);s=3-s}return {b,s}}
  function xy(i){if(inv)i=89-i;return [i%9*52,(i/9|0)*52]}
  function paintAI(pv=choice?.pv||[]){
  let {b,s}=position()
@@ -1361,22 +1524,33 @@ function analysisWeb(){
  L.replaceChildren();P.replaceChildren();A.replaceChildren()
  S.textContent=red(s)+' đi · Đang tính…'
  btn(T,'−',()=>{depth=Math.max(1,(depth||18)-1);current()})
- btn(T,'Sâu '+(depth||'∞'),()=>{depth=18;current()})
+ btn(T,'Sâu '+(depth||'max'),()=>{depth=18;current()})
  btn(T,'+',()=>{depth=Math.min(60,(depth||18)+1);current()})
- btn(T,'Vô hạn',()=>{depth=depth?0:18;current()},!depth)
+ btn(T,'Tối đa',()=>{depth=depth?0:18;current()},!depth)
  btn(A,'Đi theo biến',()=>{if(choice){trial.push(choice.pv[0]);current()}},true)
  btn(A,'Lùi thử',()=>{trial.pop();current()})
  btn(A,'Xem thử',()=>{if(choice)watch(choice.pv)})
- if(trial.length)btn(A,'Lưu biến vào kỳ phổ',()=>{
+ if(trial.length)btn(A,linked()?'Lưu biến lên Drive':'Lưu biến trên máy',async()=>{
+ if(driveBusy)return
  let path=trial.slice();for(let t=base;t.parent;t=t.parent)path.unshift(code(t))
+ let cloud=!!linked()
+ if(cloud&&!confirm('Lưu vào '+book.name+' · '+$('title').textContent+'? Sẽ tạo bản sao trên Drive trước khi ghi.'))return
+ D.inert=true;stopAI();S.textContent='Đang lưu biến…'
  try{
+ if(cloud)await writeBranch(path)
+ else{
  let k='lines/'+key,paths=JSON.parse(localStorage.getItem(k)||'[]')
  if(!paths.some(p=>p.join()==path.join()))paths.push(path)
- localStorage.setItem(k,JSON.stringify(paths));saved=addLine(path);n=saved;save()
- alert('Đã lưu nhánh trên trình duyệt này. Tệp CBL trên Drive vẫn giữ nguyên.')
- }catch{alert('Chưa lưu được biến. Kiểm tra bộ nhớ trình duyệt.')}
+ localStorage.setItem(k,JSON.stringify(paths))
+ }
+ saved=addLine(path);n=saved;save();base=saved;trial=[]
+ game=[];for(let t=saved;t;t=t.parent)game.unshift(t)
+ results=[]
+ alert(cloud?'Đã lưu trên Google Drive.':'Đã lưu trong trình duyệt.')
+ }catch(e){alert('Chưa xác nhận lưu. '+e.message)}
+ finally{D.inert=false;current()}
  },true)
- start(list=>{
+  start(list=>{
  if(!list.length){S.textContent='Hết nước hợp lệ';return}
  let y=L.scrollTop;L.replaceChildren()
  if(!lock)choice=list[0];else choice=list.find(q=>q.pv[0]===choice.pv[0])||choice
