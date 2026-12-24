@@ -13,6 +13,7 @@ let version='Pikafish';
 function readVersion(){try{version=JSON.parse(readFileSync(path.join(cwd,'version.json'),'utf8')).tag||version}catch{}}
 readVersion();
 let installing=false;
+const runtime=(process.report?.getReport() as {header?:{glibcVersionRuntime?:string}})?.header?.glibcVersionRuntime||'unknown';
 function ensureInstalled(){
  if(existsSync(path.join(cwd,'engine'))&&existsSync(path.join(cwd,'pikafish.nnue')))return Promise.resolve(true);
  installing=true;reason='Đang tải và cài Pikafish Linux';return new Promise<boolean>(resolve=>{
@@ -109,7 +110,7 @@ export function registerPikafish(app:Express){
   if(!ready&&!busy&&Date.now()-lastCheck>300000)void selfTest();
   if(checking&&!installing)await checking;
   // Report the startup test and subsequent request counters.
-  res.json({ready,engine,version,tests,successes,failures,busy,installing,reason,testedAt});
+  res.json({ready,engine,version,tests,successes,failures,busy,installing,glibc:runtime,reason,testedAt});
  });
  app.post('/api/pikafish',async(req,res)=>{
   const {board:b,side,depth,quick}=req.body||{};
