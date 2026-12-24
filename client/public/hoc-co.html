@@ -1,6 +1,10 @@
 <!doctype html><html lang="vi"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; worker-src blob:; script-src 'unsafe-inline' https://accounts.google.com https://apis.google.com https://*.gstatic.com; style-src 'unsafe-inline' https://accounts.google.com; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://apis.google.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://*.googleusercontent.com; img-src data: https://*.gstatic.com https://*.google.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; worker-src blob:; script-src 'unsafe-inline' https://accounts.google.com https://apis.google.com https://*.gstatic.com; style-src 'unsafe-inline' https://accounts.google.com; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://apis.google.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://*.googleusercontent.com; manifest-src 'self'; img-src 'self' data: https://*.gstatic.com https://*.google.com; base-uri 'none'; form-action 'none'">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f6f4ed">
+<link rel="manifest" href="/hoc-co.webmanifest">
 <title>Luyện cờ · LHL 1.0</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:960px;background:#f6f4ed;color:#153b32;font:16px/1.45 system-ui;padding:12px}
@@ -124,6 +128,34 @@ input,select{font-size:16px}
 #anList .chosen{background:#d4edbc}
 #studyAI #anPV{font-size:14px;max-height:78px;overflow:auto;display:block}
 @media(max-width:720px){#studyAI[open]{display:block;padding:4px}#studyAI svg{max-height:39dvh}#studyAI #anList{max-height:19dvh}}
+/* Chế độ tập trung: vùng bàn cờ và nút luôn nằm trong viewport an toàn. */
+.fullToggle{white-space:nowrap;font-size:13px;padding:6px 9px}
+html.lhl-focus body{max-width:none;width:100%;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden}
+html.lhl-focus body:has(#game:not([hidden]))>header{display:none}
+html.lhl-focus #game:not([hidden]){height:100%;overflow:hidden;display:flex;flex-direction:column;gap:5px;padding:5px}
+html.lhl-focus #game>div{position:static;flex:none;min-width:0}
+html.lhl-focus #game aside{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;border-radius:9px;padding:7px}
+html.lhl-focus #board{max-height:min(54dvh,calc(100dvh - 225px));margin:2px auto}
+html.lhl-focus #actions{position:sticky;top:0;z-index:2;background:white;padding:3px}
+html.lhl-focus #duel[open],html.lhl-focus #studyAI[open]{position:fixed;inset:0;margin:0;width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;padding:max(5px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));overflow:hidden;box-sizing:border-box}
+html.lhl-focus #duel .duelGrid,html.lhl-focus #studyAI[open]{display:flex;flex-direction:column;gap:5px;height:100%}
+html.lhl-focus #arena,html.lhl-focus #studyAI section:first-child>svg{max-height:min(52dvh,calc(100dvh - 220px));margin:2px auto}
+html.lhl-focus #duel .duelGrid>div:first-child,html.lhl-focus #studyAI section:first-child{position:static;flex:none}
+html.lhl-focus #botPanel,html.lhl-focus #studyAI section:nth-child(2){min-height:0;flex:1;overflow:auto;overscroll-behavior:contain}
+html.lhl-focus #studyAI #anList{max-height:35dvh}
+@media(min-width:760px),(orientation:landscape) and (min-width:540px){
+ html.lhl-focus #game:not([hidden]),html.lhl-focus #duel .duelGrid,html.lhl-focus #studyAI[open]{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}
+ html.lhl-focus #game aside,html.lhl-focus #botPanel,html.lhl-focus #studyAI section:nth-child(2){height:100%;overflow:auto}
+ html.lhl-focus #board,html.lhl-focus #arena,html.lhl-focus #studyAI section:first-child>svg{max-height:calc(100dvh - 116px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+}
+#studyAI .reportTable{border-collapse:collapse;width:100%;font-size:13px;text-align:left}
+#studyAI .reportTable th,#studyAI .reportTable td{padding:7px 4px;border-bottom:1px solid #dce6df;vertical-align:top}
+#studyAI .reportTable th{background:#edf5ef}
+#studyAI .reportTable td:nth-child(2){color:#aa3128}
+#studyAI .reportTable td:nth-child(3){color:#232323}
+#studyAI .reportHint{font-size:12px;color:#4b665c;margin:7px 0;line-height:1.45}
+#studyAI .reportChart{height:94px;max-height:94px;cursor:pointer}
+#studyAI progress{width:100%;accent-color:#09654f}
 </style>
 <header><a href="/">‹ Sảnh cờ</a><button class="main" id="quickBot">Đấu máy</button><button id="home">Thư viện</button></header>
 <details id="driveBox"><summary>Google Drive riêng</summary>
@@ -140,6 +172,7 @@ input,select{font-size:16px}
 
 <div class="row"><label><span id="importLabel">Chọn ZIP / CBL</span><input hidden type="file" id="file"></label><button id="up" disabled>‹ Lên một cấp</button><button id="remove" disabled>Gỡ tệp</button></div>
 <p id="info" role="status" aria-live="polite" aria-busy="false">Chọn CBL.zip từ Drive hoặc ứng dụng Tệp. Khi phân tích hoặc đấu cấp 15, chỉ thế cờ và thông số tìm kiếm được gửi tới máy chủ Pikafish.</p>
+<details><summary>Toàn màn hình iPhone</summary>Chạm Toàn màn hình khi đang học, đấu hoặc phân tích. Để ẩn cả thanh địa chỉ của Safari, mở nút Chia sẻ → Thêm vào MH chính, bật Mở dưới dạng ứng dụng web nếu có, rồi mở biểu tượng từ màn hình chính.</details>
 <details><summary>Cách cập nhật kho</summary>Để sửa trên cả hai máy, chọn trực tiếp tệp CBL đã đồng bộ. Với ZIP, sửa trên CCBridge rồi nén lại với cùng cấu trúc và tải phiên bản mới lên đúng tệp ZIP cũ trên Drive. Nếu chưa kết nối Google, hãy chọn lại ZIP thủ công. Ván thay đổi có thể bắt đầu tiến độ mới. Tiến độ web tách riêng với phần mềm Windows.</details>
 <nav id="crumb" aria-label="Đường dẫn thư mục"></nav>
 <input id="find" placeholder="Tìm trong toàn bộ kho…" type="search">
@@ -147,7 +180,7 @@ input,select{font-size:16px}
 <div id="list"></div><button id="more" hidden>Xem thêm</button>
 </section>
 <article hidden id="game">
-<div><div class="row"><button id="back">‹ Ván khác</button><b id="turn"></b><button id="flip">Đảo bàn</button></div>
+<div><div class="row"><button id="back">‹ Ván khác</button><b id="turn"></b><button id="flip">Đảo bàn</button><button class="fullToggle" id="fullStudy">Toàn màn hình</button></div>
 <svg id="board" viewBox="-32 -32 480 532"></svg></div>
 <aside><div hidden id="notePanel"><div class="row"><strong id="noteLabel"></strong><button id="expandNote">Đọc rộng</button></div><div id="notes" tabindex="0"></div></div>
 <dialog id="noteDialog" aria-labelledby="dialogLabel"><div class="row"><strong id="dialogLabel"></strong><button id="closeNote">Đóng</button></div><div id="fullNote"></div></dialog>
@@ -160,7 +193,7 @@ input,select{font-size:16px}
 <dialog id="duel" aria-label="Đấu máy LHL">
 <div class="duelGrid">
 <div>
-<div class="row"><button id="leaveBot">‹ Trở về</button><b id="whose"></b><button id="rotateBot">Đảo bàn</button></div>
+<div class="row"><button id="leaveBot">‹ Trở về</button><b id="whose"></b><button id="rotateBot">Đảo bàn</button><button class="fullToggle" id="fullBot">Toàn màn hình</button></div>
 <svg id="arena" viewBox="-32 -32 480 532" aria-label="Bàn cờ đấu máy"></svg>
 </div>
 <div id="botPanel">
@@ -183,7 +216,7 @@ input,select{font-size:16px}
 <nav><button id="addBot">+ Thêm nguồn</button><button id="clearBot">Xóa danh sách</button></nav>
 <div id="mergeList"></div><button id="exportBot">Gộp book</button><div id="mergeStatus" role="status"></div><a id="downloadBot" hidden download="Book-LHL.cbl">Tải Book-LHL.cbl</a>
 </details></div>
-<div id="botInfo"></div><div id="botHistory"></div>
+<details><summary>Tình trạng Pikafish</summary><button id="testPika">Kiểm tra động cơ</button><div id="pikaStatus" role="status"></div></details><div id="botInfo"></div><div id="botHistory"></div>
 </div></div></dialog>
 <script>
 'use strict'
@@ -394,6 +427,21 @@ $('home').onclick=()=>{stop();$('driveBox').hidden=false;$('lib').hidden=false;s
 $('back').onclick=()=>{stop();$('driveBox').hidden=false;$('lib').hidden=false;setTimeout(refreshCloud,0);$('game').hidden=true;mode='';serial++;scrollTo(0,0)}
 $('flip').onclick=()=>{flip=!flip;draw()}
 $('reset').onclick=()=>{if(confirm('Xóa cả tiến độ ôn và luyện nhớ của ván này?')){state={scores:{},rounds:{}};n=nodes[0];manual()}}
+$('testPika').onclick=async()=>{
+ const st=$('pikaStatus');st.textContent='Đang kiểm tra…'
+ try{let r=await fetch('/api/pikafish/health',{cache:'no-store'}),v=await r.json()
+ st.textContent=v.ready?'Pikafish sẵn sàng · '+(v.engine||'')+' · Đã thử '+v.tests+' thế · thành công '+v.successes+' lượt, lỗi '+v.failures:'Pikafish chưa sẵn sàng · '+(v.reason||'Hãy thử lại')
+ }catch{st.textContent='Chưa nhận được báo cáo Pikafish từ máy chủ.'}
+}
+function focusMode(on){
+ document.documentElement.classList.toggle('lhl-focus',on)
+ document.querySelectorAll('.fullToggle').forEach(el=>{el.textContent=on?'Thoát toàn màn hình':'Toàn màn hình';el.setAttribute('aria-pressed',String(on))})
+ if(on)window.scrollTo(0,0)
+}
+function toggleFocus(){focusMode(!document.documentElement.classList.contains('lhl-focus'))}
+$('fullStudy').onclick=toggleFocus;$('fullBot').onclick=toggleFocus
+for(let id of ['back','home'])$(id).addEventListener('click',()=>focusMode(false))
+$('duel').addEventListener('close',()=>{if($('game').hidden)focusMode(false)})
 function boardAt(t){
  let b=initial.slice(),path=[]
  while(t.parent){path.push(t);t=t.parent}
@@ -1401,35 +1449,83 @@ async function writeBranch(path){
  if(db){await new Promise((ok,no)=>{let tx=db.transaction('zip','readwrite');tx.objectStore('zip').put(output,1);tx.oncomplete=ok;tx.onabort=no});local.lhlVersion=id+'/'+result.version}
  }finally{driveBusy=false}
 }
+// Local-only analysis cache. Exact position + side + search profile; does not modify CBL.
+const analysisDB=new Promise(resolve=>{
+ try{let r=indexedDB.open('lhl-analysis-v2',1)
+ r.onupgradeneeded=()=>r.result.createObjectStore('positions',{keyPath:'key'})
+ r.onsuccess=()=>resolve(r.result);r.onerror=r.onblocked=()=>resolve(null)
+ }catch{resolve(null)}
+})
+const analysisKey=(b,s,d,q)=>[q?'quick-350':'multi-10',d,s,Array.from(b).join(',')].join('|')
+async function cachedPosition(k){
+ const db=await analysisDB;if(!db)return null
+ return new Promise(resolve=>{try{let r=db.transaction('positions').objectStore('positions').get(k);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>resolve(null)}catch{resolve(null)}})
+}
+async function keepPosition(k,list,meta){
+ if(!meta?.source||!Array.isArray(list)||(!list.length&&!meta.terminal))return false
+ const db=await analysisDB;if(!db)return false
+ return new Promise(resolve=>{try{
+ let tx=db.transaction('positions','readwrite'),store=tx.objectStore('positions')
+ let get=store.get(k)
+ get.onsuccess=()=>{let old=get.result
+ // A fallback must not overwrite a genuine Pikafish result.
+ if(old?.source==='Pikafish'&&meta.source!=='Pikafish')return
+ if(old?.source===meta.source&&old.version===meta.version&&old.list[0]?.d>list[0]?.d)return
+ if(old?.complete&&!meta.complete&&old.list[0]?.d>=list[0]?.d)return
+ store.put({key:k,list,source:meta.source,version:meta.version||'',date:Date.now(),terminal:!!meta.terminal,complete:!!meta.complete})
+ }
+ tx.oncomplete=()=>resolve(true);tx.onabort=tx.onerror=()=>resolve(false)
+ }catch{resolve(false)}})
+}
+function phaseOf(b,i){
+ const major=Array.from(b).filter(p=>[1,2,6].includes(p&15)).length
+ return major<=4?2:i<24?0:1
+}
+function phaseReport(game,results,boardAt,side,code){
+ const stats=Array.from({length:3},()=>[null,...Array.from({length:2},()=>({n:0,sum:0,errors:0,blunders:0}))]),errors=[]
+ let skipped=0
+ for(let i=0;i<game.length-1;i++){
+  let s=side(game[i]),a=results[i],b=results[i+1],m=code(game[i+1]),phase=phaseOf(boardAt(game[i]),i)
+  if(!a||!b||a.source!==b.source||a.version!==b.version||!Number.isFinite(a.v)||!Number.isFinite(b.v)){skipped++;continue}
+  let delta=a.pv[0]===m?0:Math.max(0,(a.v-b.v)*(s===1?1:-1))
+  let st=stats[phase][s];st.n++;st.sum+=delta
+  if(delta>=100){st.errors++;errors.push({i,s,m,delta,phase});if(delta>=300)st.blunders++}
+ }
+ return {stats,errors,skipped}
+}
 async function pikaRequest(payload,signal,receive){
  let r=await fetch('/api/pikafish',{method:'POST',signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({...payload,board:Array.from(payload.board)})})
- if(!r.ok)throw Error('Máy bận')
- let reader=r.body.pipeThrough(new TextDecoderStream()).getReader(),buf='',last
+ if(!r.ok)throw Error('Máy bận hoặc chưa sẵn sàng')
+ let reader=r.body.pipeThrough(new TextDecoderStream()).getReader(),buf='',last,complete=false,terminal=false
+ let meta={source:'Pikafish',version:r.headers.get('X-LHL-Version')||'Pikafish',complete:false}
  while(true){
  let {value,done}=await reader.read();if(done)break
  let lines=(buf+value).split('\n');buf=lines.pop()
  for(let line of lines)if(line){
- last=JSON.parse(line)
- if(!payload.quick)receive(last)
+ let parsed=JSON.parse(line)
+ if(!Array.isArray(parsed)){complete=!!parsed.complete;terminal=!!parsed.terminal;continue}
+ last=parsed
+ if(!payload.quick)receive(last,meta)
  }
  }
- if(!last)throw Error('Không có kết quả')
- if(payload.quick)receive(last)
+ if(!last||!complete)throw Error('Pikafish chưa hoàn tất')
+ receive(last,{...meta,complete:true,terminal})
 }
 function analysisEngine(url,receive,status){
- let cancel,localWorker,closed=false
- return {terminate(){closed=true;cancel?.abort();localWorker?.terminate()},async postMessage(msg){
+ let cancel,localWorker,closed=false,serial=0
+ return {terminate(){closed=true;serial++;cancel?.abort();localWorker?.terminate()},async postMessage(msg){
  if(closed)return
- cancel=new AbortController()
+ let id=++serial;cancel?.abort();localWorker?.terminate();localWorker=null;cancel=new AbortController()
+ const active=()=>!closed&&serial===id
  try{
  status('Pikafish · Đang kết nối')
- await pikaRequest(msg,cancel.signal,list=>{if(!closed){status('Pikafish · '+(msg.quick?'Nhanh':'Phân tích'));receive(list)}})
+ await pikaRequest(msg,cancel.signal,(list,meta)=>{if(active()){status('Pikafish · '+(msg.quick?'Nhanh':'Phân tích'));receive(list,meta)}})
  }catch{
- if(closed)return
+ if(!active())return
  status('Máy LHL · Dự phòng')
- localWorker??=new Worker(url)
- localWorker.onmessage=e=>{if(!closed)receive(e.data)}
- localWorker.onerror=()=>status('Không chạy được máy')
+ localWorker=new Worker(url)
+ localWorker.onmessage=e=>{if(active())receive(e.data.list,{source:'LHL dự phòng',version:'lhl-v2',complete:e.data.complete,terminal:e.data.terminal})}
+ localWorker.onerror=()=>{if(active())status('Không chạy được máy')}
  localWorker.postMessage(msg)
  }
  }}
@@ -1453,9 +1549,9 @@ function addLine(path){
 function studyWorker(){
  const R=rules()
  onmessage=({data:{board,side,depth,quick}})=>{
- let deadline=performance.now()+230,count=0
+ let deadline=performance.now()+(quick?350:6000),count=0
  function search(b,s,d,a,z,line){
- if(quick&&!(++count%64)&&performance.now()>deadline)throw 'timeout'
+ if(!(++count%64)&&performance.now()>deadline)throw 'timeout'
  if(!d)return R.evaluate(b,s)
  let best=-60000
  for(let m of R.moves(b,s)){
@@ -1475,32 +1571,32 @@ function studyWorker(){
  return {v:v*(side===1?1:-1),pv:[m,...pv].slice(0,15),d}
  }).sort((x,y)=>(side===1?1:-1)*(y.v-x.v))
  last=list.slice(0,10);moves=list.map(x=>x.pv[0])
- if(!quick)postMessage(last)
- if(!moves.length||quick&&performance.now()>deadline)break
+ if(!quick)postMessage({list:last,complete:false})
+ if(!moves.length||performance.now()>deadline)break
  }
  }catch(e){if(e!=='timeout')throw e}
- if(quick)postMessage(last)
+ postMessage({list:last,complete:true,terminal:!moves.length})
  }
 }
 function analysisWeb(){
  let D=document.createElement('dialog')
  D.id='studyAI'
  D.innerHTML=`<section><svg viewBox="-34 -34 484 536"></svg><div id="anNav"></div></section><section>
- <header><b>Pikafish · Phân tích</b><button id="aclose">Đóng</button></header>
+ <header><b>Pikafish · Phân tích</b><button class="fullToggle" id="fullAI">Toàn màn hình</button><button id="aclose">Đóng</button></header>
  <div id="anTabs"></div><div id="anStat"></div><div id="anList"></div><div id="anPV"></div><div id="anAct"></div></section>`
- document.body.append(D);D.showModal()
+ document.body.append(D);D.showModal();$('fullAI').onclick=toggleFocus;focusMode(document.documentElement.classList.contains('lhl-focus'))
  const R=rules(),svg=D.querySelector('svg'),L=$('anList'),A=$('anAct'),P=$('anPV'),S=$('anStat'),T=$('anTabs'),N=$('anNav')
  const url=URL.createObjectURL(new Blob([rules.toString(),' ;(',studyWorker.toString(),')()'],{type:'text/javascript'}))
- let worker,clock,depth=18,delay=900,sel=-1,trial=[],base=n,saved=n,inv=flip,choice,preview,at=0,playing=false,results=[],game=[],tab=0,filter=0,focus=-1
+ let worker,clock,depth=18,delay=900,sel=-1,trial=[],base=n,saved=n,inv=flip,choice,preview,at=0,playing=false,results=[],game=[],tab=0,filter=0,focus=-1,revision=0,phaseFilter=-1,scanning=false,reportPage=0,cacheCount=0
  for(let t=n;t;t=t.parent)game.unshift(t)
  while(game.at(-1).c.length)game.push(game.at(-1).c[0])
  const code=t=>t.a*90+t.b,red=s=>s===1?'Đỏ':'Đen',obj=m=>({a:m/90|0,b:m%90}),name=(b,m)=>notation(obj(m),b[m/90|0]),side=t=>t.side||(t.parent?3-(t.piece>>4):1)
  function btn(box,label,fn,on=false){let b=document.createElement('button');b.textContent=label;b.className=on?'main':'';b.onclick=fn;box.append(b);return b}
  function score(v){return '<b style="color:'+(v>0?'#bb211c':'#151515')+'">'+(v>0?'+':'')+v+' · '+(v>0?'Đỏ ưu':v<0?'Đen ưu':'Cân bằng')+'</b>'}
- function stopAI(){worker?.terminate();worker=null;clearInterval(clock);playing=false}
+ function stopAI(){revision++;scanning=false;worker?.terminate();worker=null;clearInterval(clock);playing=false}
  function start(cb){
  stopAI()
- let w=worker=analysisEngine(url,list=>{if(worker===w&&D.open)cb(list)},label=>{if(D.open)D.querySelector('header b').textContent=label})
+ let w=worker=analysisEngine(url,(list,meta)=>{if(worker===w&&D.open)cb(list,meta)},label=>{if(D.open)D.querySelector('header b').textContent=label})
  }
  D.oncancel=e=>{if(driveBusy)e.preventDefault()}
   function position(){let b=boardAt(base),s=side(base);for(let m of trial.concat(preview?.slice(0,at)||[])){R.play(b,m);s=3-s}return {b,s}}
@@ -1516,10 +1612,10 @@ function analysisWeb(){
  }
  function labels(pv){let {b}=position();return pv.map(m=>{let t=name(b,m);R.play(b,m);return t}).join(' → ')}
  function tabs(){
- T.replaceChildren();btn(T,'Thế hiện tại',current,!tab);btn(T,'Toàn ván',()=>{stopAI();preview=null;tab=1;report()},!!tab)
+ T.replaceChildren();btn(T,'Thế hiện tại',()=>current(),!tab);btn(T,'Toàn ván',()=>{stopAI();preview=choice=null;tab=1;restoreReport()},!!tab)
  }
- function current(){
- tab=0;preview=choice=null;sel=-1;tabs();paintAI()
+ async function current(force=false){
+ stopAI();let token=revision;tab=0;preview=choice=null;sel=-1;tabs();paintAI()
  let {b,s}=position(),lock=false
  L.replaceChildren();P.replaceChildren();A.replaceChildren()
  S.textContent=red(s)+' đi · Đang tính…'
@@ -1527,6 +1623,7 @@ function analysisWeb(){
  btn(T,'Sâu '+(depth||'max'),()=>{depth=18;current()})
  btn(T,'+',()=>{depth=Math.min(60,(depth||18)+1);current()})
  btn(T,'Tối đa',()=>{depth=depth?0:18;current()},!depth)
+ btn(T,'Tính lại',()=>current(true))
  btn(A,'Đi theo biến',()=>{if(choice){trial.push(choice.pv[0]);current()}},true)
  btn(A,'Lùi thử',()=>{trial.pop();current()})
  btn(A,'Xem thử',()=>{if(choice)watch(choice.pv)})
@@ -1545,16 +1642,17 @@ function analysisWeb(){
  }
  saved=addLine(path);n=saved;save();base=saved;trial=[]
  game=[];for(let t=saved;t;t=t.parent)game.unshift(t)
- results=[]
+ while(game.at(-1).c.length)game.push(game.at(-1).c[0]);results=[];cacheCount=0
  alert(cloud?'Đã lưu trên Google Drive.':'Đã lưu trong trình duyệt.')
  }catch(e){alert('Chưa xác nhận lưu. '+e.message)}
  finally{D.inert=false;current()}
  },true)
-  start(list=>{
+ const k=analysisKey(b,s,depth||128,false)
+ function display(list,meta,fromCache=false){
  if(!list.length){S.textContent='Hết nước hợp lệ';return}
  let y=L.scrollTop;L.replaceChildren()
  if(!lock)choice=list[0];else choice=list.find(q=>q.pv[0]===choice.pv[0])||choice
- S.innerHTML=red(s)+' đi · Sâu '+list[0].d+' · '+score(list[0].v)
+ S.innerHTML=red(s)+' đi · Sâu '+list[0].d+' · '+score(list[0].v)+'<small style=display:block>'+(meta.source==='Pikafish'?'Pikafish':'LHL dự phòng')+(fromCache?' · Đã lưu '+new Date(meta.date).toLocaleDateString('vi-VN')+(meta.complete?'':' · Chưa tính xong'):meta.complete?' · Hoàn tất':' · Đang tính')+'</small>'
  for(let q of list){
  let el=btn(L,'',()=>{choice=q;lock=true;for(let e of L.children)e.className='';el.className='chosen';P.textContent=labels(q.pv);paintAI()})
  el.innerHTML=name(b,q.pv[0])+' '+score(q.v)
@@ -1563,6 +1661,14 @@ function analysisWeb(){
  el.onmouseleave=()=>{P.textContent=labels(choice.pv);paintAI()}
  }
  L.scrollTop=y;P.textContent=labels(choice.pv);paintAI()
+ }
+ const cached=force?null:await cachedPosition(k)
+ if(!D.open||token!==revision||tab)return
+ if(cached){display(cached.list,cached,true);D.querySelector('header b').textContent=cached.source+' · Đã lưu';return}
+ let lastSavedDepth=0
+ start((list,meta)=>{
+ display(list,meta)
+ if(meta.complete||list[0]?.d>lastSavedDepth&&list.length>=Math.min(4,10)){lastSavedDepth=list[0]?.d||0;keepPosition(k,list,meta).then(ok=>{if(ok&&D.open&&worker&&tab===0&&analysisKey(position().b,position().s,depth||128,false)===k)S.querySelector('small')?.append(' · Đã lưu')})}
  })
  worker.postMessage({board:b,side:s,depth:depth||128})
  }
@@ -1583,8 +1689,8 @@ function analysisWeb(){
  function extend(){
  for(let m of preview){R.play(b,m);s=3-s}
  if(preview.length>=15)return
- start(list=>{
- if(!list.length)return
+ start((list,meta)=>{
+ if(!meta.complete||!list.length)return
  for(let m of list[0].pv){if(preview.length>=15)break;preview.push(m);R.play(b,m);s=3-s}
  if(preview.length<15)worker.postMessage({board:b,side:s,depth:4,quick:true})
  if(!playing)step()
@@ -1606,39 +1712,84 @@ function analysisWeb(){
  }
  step()
  }
- function scan(){
- results=[];focus=-1;tab=1;report()
- function next(){
- let t=game[results.length]
- if(!t){stopAI();report();return}
- S.textContent='Đang tính '+Math.floor(100*results.length/game.length)+'%'
- worker.postMessage({board:boardAt(t),side:side(t),depth:6,quick:true})
+ const quickKey=t=>analysisKey(boardAt(t),side(t),6,true)
+ function asResult(record,t){
+  if(!record||!record.complete)return null
+  const item=record.list[0]
+  if(!item&&!record.terminal)return null
+  return {...(item||{v:side(t)===1?-50000:50000,pv:[],d:0}),source:record.source,version:record.version}
  }
- start(list=>{let t=game[results.length];results.push(list[0]||{v:side(t)===1?-50000:50000,pv:[]});next()});next()
+ async function restoreReport(){
+  let token=revision
+  S.textContent='Đang mở kết quả đã lưu…';L.replaceChildren();P.replaceChildren();A.replaceChildren();tabs()
+  const records=await Promise.all(game.map(t=>cachedPosition(quickKey(t))))
+  if(!D.open||token!==revision||!tab)return
+  results=records.map((r,i)=>asResult(r,game[i]));cacheCount=results.filter(Boolean).length;report()
+ }
+ async function scan(force=false){
+  stopAI();tab=1;focus=-1;reportPage=0
+  if(force){results=Array(game.length).fill(null);cacheCount=0}
+  scanning=true;report()
+  let i=0
+  function next(){
+   if(!D.open||!tab)return
+   while(i<game.length&&results[i])i++
+   if(i>=game.length){stopAI();report();return}
+   let done=results.filter(Boolean).length
+   S.textContent='Đang tính '+Math.floor(100*done/game.length)+'% · '+done+'/'+game.length
+   let bar=document.createElement('progress');bar.max=game.length;bar.value=done;S.append(bar)
+   let t=game[i];worker.postMessage({board:boardAt(t),side:side(t),depth:6,quick:true,ms:350})
+  }
+  start((list,meta)=>{
+   if(!meta.complete)return
+   let t=game[i],r=asResult({list,...meta},t)
+   if(!r){stopAI();report();S.append(' · Chưa có kết quả cho một thế cờ. Bấm Tiếp tục để thử lại.');return}
+   results[i]=r;keepPosition(quickKey(t),list,meta);i++;next()
+  });scanning=true;next()
  }
  function report(){
- tabs();paintAI();A.replaceChildren();L.replaceChildren();P.replaceChildren()
- btn(T,'Phân tích toàn ván',scan,true)
- if(results.length!==game.length){S.textContent='Tuyến đang chọn · '+(game.length-1)+' lượt';return}
- S.textContent='100% · Quét nhanh'
- let errors=[],lost=[0,0,0],count=[0,0,0]
- for(let i=0;i<game.length-1;i++){
- let s=side(game[i]),a=results[i],b=results[i+1],m=code(game[i+1]),delta=a.pv[0]===m?0:Math.max(0,(a.v-b.v)*(s===1?1:-1))
- lost[s]+=delta
- if(delta>=100){errors.push({i,s,m,delta});count[s]++}
- }
- let chart=document.createElementNS('http://www.w3.org/2000/svg','svg')
- chart.setAttribute('viewBox','0 0 300 74')
- chart.innerHTML='<path d="M0 37H300" stroke="#999"/><polyline fill="none" stroke="#086854" stroke-width="2" points="'+results.map((r,i)=>i*298/Math.max(1,game.length-1)+','+(37-34*Math.tanh(r.v/400))).join(' ')+'"/>'
- chart.onclick=e=>{let r=chart.getBoundingClientRect(),i=Math.round((e.clientX-r.left)/r.width*(game.length-1));base=game[i];trial=[];paintAI(results[i].pv);S.innerHTML='Lượt '+i+' · '+score(results[i].v);A.replaceChildren()}
- L.append(chart)
- for(let s of [1,2])btn(L,red(s)+' · '+count[s]+' lỗi · mất '+lost[s],()=>{filter=filter===s?0:s;report()},filter===s)
- for(let {i,s,m,delta} of errors)if(!filter||s===filter)btn(L,(i+1)+'. '+red(s)+' · '+name(boardAt(game[i]),m)+' · mất '+delta,()=>{
- base=game[i];trial=[];choice=results[i];paintAI();A.replaceChildren()
- P.innerHTML='Vì sao mất điểm? '+score(results[i].v)+' → '+score(results[i+1].v)+' · Mất '+delta
- btn(A,'Đã đi · '+name(boardAt(base),m),()=>watch([m,...results[i+1].pv]))
- btn(A,'Nên đi · '+name(boardAt(base),choice.pv[0]),()=>watch(choice.pv),true)
- })
+  tabs();paintAI([]);A.replaceChildren();L.replaceChildren();P.replaceChildren()
+  let done=results.filter(Boolean).length
+  btn(T,scanning?'Dừng':done===game.length?'Tính lại toàn ván':done?'Tiếp tục phân tích':'Phân tích toàn ván',()=>{if(scanning){stopAI();report()}else scan(done===game.length)},true)
+  if(scanning){S.textContent='Đang tính…';return}
+  if(done!==game.length){S.textContent='Tuyến đang chọn · '+(game.length-1)+' lượt · Đã có '+done+'/'+game.length+' thế';return}
+  S.textContent='100% · '+(cacheCount===game.length?'Kết quả đã lưu':'Quét nhanh')+' · '+[...new Set(results.map(r=>r.source))].join(' / ')
+  const {stats,errors,skipped}=phaseReport(game,results,boardAt,side,code),phases=['Khai cuộc','Trung cuộc','Tàn cuộc']
+  const nav=document.createElement('nav');L.append(nav)
+  for(let [i,label] of ['Biểu đồ','Điểm yếu','Lỗi sai'].entries())btn(nav,label,()=>{reportPage=i;report()},reportPage===i)
+  const note=text=>{let el=document.createElement('p');el.className='reportHint';el.textContent=text;L.append(el)}
+  if(reportPage===0){
+   let chart=document.createElementNS('http://www.w3.org/2000/svg','svg')
+   chart.setAttribute('viewBox','0 0 300 74');chart.setAttribute('class','reportChart')
+   chart.innerHTML='<path d="M0 37H300" stroke="#999"/><polyline fill="none" stroke="#086854" stroke-width="2" points="'+results.map((r,i)=>i*298/Math.max(1,game.length-1)+','+(37-34*Math.tanh(r.v/400))).join(' ')+'"/>'
+   chart.onclick=e=>{let r=chart.getBoundingClientRect(),i=Math.min(game.length-1,Math.max(0,Math.round((e.clientX-r.left)/r.width*(game.length-1))));base=game[i];trial=[];paintAI(results[i].pv);S.innerHTML='Lượt '+i+' · '+score(results[i].v);A.replaceChildren()}
+   L.append(chart);note('Chạm biểu đồ để xem thế cờ. Phía trên: Đỏ ưu; phía dưới: Đen ưu.')
+  }
+  if(reportPage===1){
+   let table=document.createElement('table');table.className='reportTable'
+   table.innerHTML='<thead><tr><th>Giai đoạn</th><th>Đỏ</th><th>Đen</th></tr></thead><tbody>'+stats.map((p,i)=>'<tr><th>'+phases[i]+'</th>'+p.slice(1).map(q=>'<td>'+(q.n?'Mất TB '+Math.round(q.sum/q.n)+'<br>'+q.errors+' lỗi / '+q.n+' lượt<br>'+q.blunders+' lỗi nặng':'Chưa đủ dữ liệu')+'</td>').join('')+'</tr>').join('')+'</tbody>'
+   L.append(table)
+   for(let s of [1,2]){
+    let candidates=stats.map((p,i)=>({i,...p[s]})).filter(x=>x.n>=3).sort((a,b)=>b.sum/b.n-a.sum/a.n)
+    note(red(s)+': '+(candidates.length&&candidates[0].sum>0?'điểm yếu nổi bật: '+phases[candidates[0].i]:'chưa xác định giai đoạn yếu')+'.')
+   }
+   note('Ước tính theo thế trước/sau mỗi nước. Lỗi ≥100, lỗi nặng ≥300; khai cuộc 12 vòng đầu, tàn cuộc khi còn tối đa 4 Xe/Mã/Pháo trên bàn; còn lại là trung cuộc. Chỉ so sánh kết quả cùng động cơ.'+(skipped?' Bỏ qua '+skipped+' lượt không cùng nguồn.':''))
+  }
+  if(reportPage===2){
+   let controls=document.createElement('nav');L.append(controls)
+   for(let s of [0,1,2])btn(controls,s?red(s):'Cả hai',()=>{filter=s;report()},filter===s)
+   let phaseNav=document.createElement('nav');L.append(phaseNav)
+   for(let i of [-1,0,1,2])btn(phaseNav,i<0?'Tất cả':phases[i],()=>{phaseFilter=i;report()},phaseFilter===i)
+   let filtered=errors.filter(e=>(!filter||e.s===filter)&&(phaseFilter<0||e.phase===phaseFilter))
+   if(!filtered.length)note('Không có lỗi đạt ngưỡng trong dữ liệu đã phân tích.')
+   for(let {i,s,m,delta,phase} of filtered)btn(L,(i+1)+'. '+red(s)+' · '+name(boardAt(game[i]),m)+' · mất '+delta+' · '+phases[phase],()=>{
+    base=game[i];trial=[];choice=results[i];paintAI();A.replaceChildren()
+    P.innerHTML='<b>Vì sao mất điểm?</b><br>Điểm Đỏ: '+score(results[i].v)+' → '+score(results[i+1].v)+'<br>Mất '+delta+' điểm.'
+    btn(A,'Đã đi · '+name(boardAt(base),m),()=>watch([m,...results[i+1].pv]))
+    if(choice.pv.length)btn(A,'Nên đi · '+name(boardAt(base),choice.pv[0]),()=>watch(choice.pv),true)
+   })
+  }
+  if(skipped)note('Không xếp lỗi cho '+skipped+' lượt do khác nguồn phân tích hoặc thiếu điểm.')
  }
  btn(N,'Đảo bàn',()=>{inv=!inv;paintAI()})
  btn(N,'Về gốc',()=>{base=n;trial=[];current()})
@@ -1647,5 +1798,6 @@ function analysisWeb(){
  current()
 }
 </script></html>
+
 
 
