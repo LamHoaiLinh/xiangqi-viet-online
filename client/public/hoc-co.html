@@ -69,6 +69,29 @@ input,select{font-size:16px}
  #game aside{padding:9px}
  #game .row button{padding:5px;font-size:14px}
 }
+#moveRecord{margin-top:12px;border-top:1px solid #dbe3dd;padding-top:10px}
+#moveRecord summary{cursor:pointer;font-weight:600}
+#moveText{max-height:32vh;overflow:auto;white-space:pre-line;line-height:1.7}
+@media(max-width:759px),(pointer:coarse){
+ #game aside{display:flex;flex-direction:column;min-width:0}
+ #game #actions{order:-5;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ #game #actions.manualNav{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #game #actions.manualNav button:nth-child(n+5){grid-column:span 2}
+ #game #actions button{padding:5px 2px;font-size:clamp(12px,3.6vw,15px);min-height:44px}
+ #game #actions.manualNav button:nth-child(-n+4){white-space:nowrap;height:44px}
+ #game #choices{order:-4;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ #game #choices:not(:empty){margin-top:6px}
+ #game #choices button{font-size:0;padding:0}
+ #game #choices button::before{content:attr(data-number);font-size:17px;font-weight:700}
+ #game #msg{order:-3}
+ #game #notePanel{order:-2}
+ #game #title{font-size:14px}
+ #game #moveRecord{order:5}
+ #game #board{max-height:min(60svh,calc(100svh - 270px))}
+}
+@media(orientation:landscape) and (min-width:540px) and (pointer:coarse),(orientation:landscape) and (min-width:540px) and (max-width:759px){
+ #game #board{max-height:calc(100svh - 68px)}
+}
 </style>
 <header><a href="/">‹ Sảnh cờ</a><span>LUYỆN CỜ · LHL 1.0</span><button id="home">Thư viện</button></header>
 <details id="driveBox"><summary>Google Drive riêng</summary>
@@ -101,7 +124,7 @@ input,select{font-size:16px}
 <div id="stats"></div>
 <details id="settings"><summary>Tốc độ và tiến độ</summary>
 <p>Chờ mỗi nước <select id="speed"><option>0.5</option><option>1</option><option selected>2</option><option>3</option><option>5</option><option>10</option></select> giây</p>
-<button id="reset">Xóa tiến độ ván này</button></details></aside></article>
+<button id="reset">Xóa tiến độ ván này</button></details><details id="moveRecord"><summary>Biên bản nước đi</summary><div id="moveText"></div></details></aside></article>
 <script>
 'use strict'
 const $=id=>document.getElementById(id), say=(s,busy=false)=>{$('info').textContent=s;$('info').setAttribute('aria-busy',String(busy))},
@@ -287,7 +310,7 @@ async function start(row){
  if(importing)return
  let seq=++serial
  try{
- let bytes=data.subarray(row.p),game=parse(bytes)
+ let bytes=data.subarray(row.p,records[records.indexOf(row)+1]?.p),game=parse(bytes)
  let hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes.subarray(0,game.length)))).join('-')
  if(seq!==serial)return
  nodes=game.nodes;initial=game.initial;let position=initial.slice(),prev=nodes[0]
@@ -301,6 +324,7 @@ async function start(row){
  }
  key='lhl1/'+book.name+'/'+row.name+'/'+hash
  state=JSON.parse(localStorage.getItem(key)||'null')||{scores:{},rounds:{}}
+ $('moveRecord').open=false
  n=nodes[state.last]||nodes[0]
  $('title').textContent=row.name;$('driveBox').hidden=true;$('lib').hidden=true;$('game').hidden=false;manual();scrollTo(0,0)
  }catch{say('Ván này không đọc được hoặc trình duyệt đang chặn lưu trữ.')}
@@ -340,8 +364,8 @@ function paint(){
  })
  $('board').innerHTML=svg+heads
 }
-function notation(m){
- let p=pos[m.a],red=p>>4===1,file=i=>red?9-i%9:1+i%9
+function notation(m,pieceCode){
+ let p=pieceCode??pos[m.a],red=p>>4===1,file=i=>red?9-i%9:1+i%9
  let step=(Math.floor(m.a/9)-Math.floor(m.b/9))*(red?1:-1)
  return ['','Xe','Mã','Tượng','Sĩ','Tướng','Pháo','Tốt'][p&15]+' '+file(m.a)+(step>0?' tiến ':step<0?' thoái ':' bình ')+(m.a%9===m.b%9?Math.abs(step):file(m.b))
 }
@@ -468,7 +492,20 @@ $('expandNote').onclick=()=>{
 }
 $('closeNote').onclick=()=>$('noteDialog').close()
 $('noteDialog').onclose=()=>{$('fullNote').textContent=''}
+function updateRecord(){
+ const panel=$('moveRecord')
+ panel.hidden=mode==='train'||mode==='setup'
+ if(panel.hidden)panel.open=false
+ if(!panel.open){$('moveText').textContent='';return}
+ const moves=[]
+ for(let t=n;t.parent;t=t.parent)moves.push(notation(t,t.piece))
+ $('moveText').textContent=moves.reverse().map((m,i)=>(i+1)+'. '+m).join('\n')||'Đầu ván'
+ $('moveText').scrollTop=$('moveText').scrollHeight
+}
+$('moveRecord').ontoggle=updateRecord
 function draw(){
+ $('actions').className=mode==='view'?'manualNav':''
+ updateRecord()
  pos=boardAt(n);paint()
  let c=n.c.length,turn=c?pos[n.c[0].a]>>4:0
  $('turn').textContent=turn?(turn===1?'Đỏ':'Đen')+' đi':'Cuối biến'
@@ -479,6 +516,8 @@ function draw(){
  msg=c>1?'Chạm mũi tên hoặc chọn một trong '+c+' biến':c?'Xem kỳ phổ':'Đã hết biến'
  if(c>1)n.c.forEach((m,i)=>{
  let b=button('choices',(i+1)+' · '+notation(m),()=>move(i))
+ b.setAttribute('data-number',String(i+1))
+ b.setAttribute('aria-label','Biến '+(i+1)+' · '+notation(m))
  b.onmouseenter=()=>{for(let el of $('board').querySelectorAll('[data-m]'))el.style.opacity=+el.dataset.m===i?1:0.32}
  b.onmouseleave=()=>{for(let el of $('board').querySelectorAll('[data-m]'))el.style.opacity=1}
  })
