@@ -1,7 +1,7 @@
 // Install the official Linux engine and NNUE, then verify a real UCI search before publishing it.
 import {createRequire} from 'node:module'
 import {spawn,execFileSync} from 'node:child_process'
-import {mkdirSync,chmodSync,copyFileSync,readFileSync,writeFileSync,readdirSync,rmSync,statSync} from 'node:fs'
+import {mkdirSync,chmodSync,copyFileSync,readFileSync,writeFileSync,readdirSync,rmSync,statSync,existsSync} from 'node:fs'
 import {createInterface} from 'node:readline'
 import {createHash} from 'node:crypto'
 import path from 'node:path'
@@ -24,9 +24,13 @@ function verify(exe,cwd){
  })
 }
 try{
- const rel=await fetch('https://api.github.com/repos/official-pikafish/Pikafish/releases/latest',{signal:AbortSignal.timeout(30000),headers:{'User-Agent':'LHL-Xiangqi'}}).then(r=>{if(!r.ok)throw Error('Release HTTP '+r.status);return r.json()})
- const asset=rel.assets.filter(a=>/\.(7z|zip)$/i.test(a.name)&&!/android|windows|macos/i.test(a.name)).sort((a,b)=>b.size-a.size)[0]
- if(!asset||!asset.browser_download_url.startsWith('https://github.com/official-pikafish/Pikafish/releases/download/'))throw Error('No Linux archive')
+ const cwd=path.resolve(process.env.PIKAFISH_DIR||'pika')
+ if(existsSync(path.join(cwd,'engine'))&&existsSync(path.join(cwd,'pikafish.nnue'))&&await verify(path.join(cwd,'engine'),cwd)){
+  console.log('Pikafish already verified');process.exit(0)
+ }
+ // Pin the tested release: avoid GitHub API rate limits and unexpected binary formats.
+ const rel={tag_name:'Pikafish-2026-09-06'}
+ const asset={name:'Pikafish.2026-09-06.7z',size:53603424,digest:'sha256:41952bbfe2520faceb5902c69e6ab4845cc999841d2b49a95cc1be7867a25e5b',browser_download_url:'https://github.com/official-pikafish/Pikafish/releases/download/Pikafish-2026-09-06/Pikafish.2026-09-06.7z'}
  console.log('Pikafish',rel.tag_name,asset.name)
  // Allow an optional pre-downloaded official archive for a reproducible local test.
  const buf=process.env.PIKAFISH_ARCHIVE?readFileSync(process.env.PIKAFISH_ARCHIVE):Buffer.from(await fetch(asset.browser_download_url,{signal:AbortSignal.timeout(150000)}).then(r=>{if(!r.ok)throw Error('Archive HTTP '+r.status);return r.arrayBuffer()}))
@@ -42,7 +46,7 @@ try{
  // Prefer baseline x86-64; verify each candidate on the actual host rather than assuming AVX support.
  const score=x=>{let n=path.basename(x).toLowerCase();let a=['sse41-popcnt','sse41','ssse3','sse2','avx2','bmi2','avx512'];let i=a.findIndex(k=>n.includes(k));return i<0?10:i}
  linux.sort((a,b)=>score(a)-score(b))
- const cwd=path.resolve('pika');mkdirSync(cwd,{recursive:true})
+ mkdirSync(cwd,{recursive:true})
  rmSync(path.join(cwd,'engine'),{force:true});rmSync(path.join(cwd,'version.json'),{force:true})
  copyFileSync(net,path.join(cwd,'pikafish.nnue'))
  for(const exe of linux){

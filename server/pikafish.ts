@@ -1,6 +1,6 @@
 import {spawn,type ChildProcessWithoutNullStreams} from 'node:child_process';
 import {createInterface} from 'node:readline';
-import {readFileSync} from 'node:fs';
+import {readFileSync,existsSync} from 'node:fs';
 import path from 'node:path';
 import type {Express} from 'express';
 
@@ -10,7 +10,23 @@ let busy=false, successes=0, failures=0, tests=0, ready=false, reason='Đang ki�
 let checking:Promise<void>|undefined,lastCheck=0;
 const cwd=path.resolve(process.env.PIKAFISH_DIR||'pika');
 let version='Pikafish';
-try{version=JSON.parse(readFileSync(path.join(cwd,'version.json'),'utf8')).tag||version}catch{}
+function readVersion(){try{version=JSON.parse(readFileSync(path.join(cwd,'version.json'),'utf8')).tag||version}catch{}}
+readVersion();
+let installing=false;
+function ensureInstalled(){
+ if(existsSync(path.join(cwd,'engine'))&&existsSync(path.join(cwd,'pikafish.nnue')))return Promise.resolve(true);
+ installing=true;reason='Đang tải và cài Pikafish Linux';return new Promise<boolean>(resolve=>{
+  let logs='',done=false;
+  const child=spawn(process.execPath,[path.resolve('tools/install-pika.mjs')],{cwd:process.cwd(),env:{...process.env,PIKAFISH_DIR:cwd},stdio:['ignore','pipe','pipe']});
+  const timer=setTimeout(()=>{child.kill('SIGKILL');finish(false)},240000);
+  function finish(ok:boolean){if(done)return;done=true;clearTimeout(timer);installing=false;
+   if(!ok)reason='Chưa cài được Pikafish: '+(logs.trim().split('\n').at(-1)||'Thử lại sau');
+   else readVersion();resolve(ok)}
+  for(const stream of [child.stdout,child.stderr])stream.on('data',v=>{logs=(logs+String(v)).slice(-700);console.log('[Pikafish install]',String(v).trim())});
+  child.on('error',e=>{logs=e.message;finish(false)});
+  child.on('exit',()=>finish(existsSync(path.join(cwd,'engine'))&&existsSync(path.join(cwd,'pikafish.nnue'))));
+ });
+}
 const startFen='rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1';
 const fen=(b:number[],side:number)=>{
  const rows:string[]=[];
@@ -75,6 +91,8 @@ async function selfTest(){
  if(busy||checking)return checking;
  busy=true;lastCheck=Date.now();tests=0;ready=false;reason='Đang thử 3 thế cờ';
  checking=(async()=>{
+  if(!await ensureInstalled())return;
+  reason='Đang thử 3 thế cờ';
   const positions=[{f:startFen,s:1},{f:startFen.replace(' w ',' b '),s:2},{f:'rnbakabnr/9/1c5c1/p1p1p1p1p/9/2P6/P3P1P1P/1C5C1/9/RNBAKABNR b - - 0 1',s:2}];
   for(const pos of positions){
    const r=await run(pos.f,pos.s,'go depth 3',1,()=>{},10000).promise;
@@ -88,15 +106,16 @@ async function selfTest(){
 export function registerPikafish(app:Express){
  app.get('/api/pikafish/health',async(_req,res)=>{
   res.setHeader('Cache-Control','no-store');
-  if(!ready&&!busy&&Date.now()-lastCheck>60000)void selfTest();
-  if(checking)await checking;
+  if(!ready&&!busy&&Date.now()-lastCheck>300000)void selfTest();
+  if(checking&&!installing)await checking;
   // Report the startup test and subsequent request counters.
-  res.json({ready,engine,version,tests,successes,failures,busy,reason,testedAt});
+  res.json({ready,engine,version,tests,successes,failures,busy,installing,reason,testedAt});
  });
  app.post('/api/pikafish',async(req,res)=>{
   const {board:b,side,depth,quick}=req.body||{};
   if(!Array.isArray(b)||b.length!==90||![1,2].includes(side)||!Number.isInteger(depth)||depth<1||depth>128||b.some(p=>!Number.isInteger(p)||p!==0&&!(p>=17&&p<=23||p>=33&&p<=39))||[21,37].some(k=>b.filter(p=>p===k).length!==1)){res.sendStatus(400);return}
-  if(!ready&&!busy&&Date.now()-lastCheck>60000)void selfTest();
+  if(!ready&&!busy&&Date.now()-lastCheck>300000)void selfTest();
+  if(installing){res.sendStatus(503);return}
   if(checking)await checking;
   if(busy){res.sendStatus(429);return}
   if(!ready){res.sendStatus(503);return}
