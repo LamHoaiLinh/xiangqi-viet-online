@@ -70,4 +70,4 @@ for(const [date,size,digest,min] of releases){
  }catch(e){lastFailure=e.message;console.warn('Release unavailable:',date,lastFailure)}
  finally{rmSync('pika.archive',{force:true});rmSync('pika-tmp',{recursive:true,force:true})}
 }
-if(!installed)console.warn('Pikafish unavailable; local fallback remains available:',lastFailure||'No compatible release for glibc '+glibc)
+if(!installed)console.warn('Pikafish unavailable:',lastFailure||'No compatible release for glibc '+glibc)

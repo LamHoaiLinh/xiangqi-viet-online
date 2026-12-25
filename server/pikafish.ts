@@ -41,34 +41,43 @@ const fen=(b:number[],side:number)=>{
  }
  return rows.join('/')+(side===1?' w':' b')+' - - 0 1';
 };
+let warm:ChildProcessWithoutNullStreams|undefined;
 function run(f:string,side:number,command:string,multi:number,onRows:(r:Row[])=>void,limit:number){
  let cancel=()=>{};
  const promise=new Promise<Result>(resolve=>{
   let child:ChildProcessWithoutNullStreams;
-  try{child=spawn(path.join(cwd,'engine'),[],{cwd,stdio:'pipe'})}catch(e){resolve({ok:false,terminal:false,reason:String(e),engine,rows:[]});return}
+  const reused=!!warm&&warm.exitCode===null&&!warm.signalCode&&!warm.killed;
+  try{child=reused?warm!:spawn(path.join(cwd,'engine'),[],{cwd,stdio:'pipe'})}catch(e){resolve({ok:false,terminal:false,reason:String(e),engine,rows:[]});return}
   let finished=false,who=engine,stderr='',list:Row[]=[],stage=0;
   let killTimer:ReturnType<typeof setTimeout>|undefined;
-  const timer=setTimeout(()=>{
+  let timer=setTimeout(()=>finish(false,'Quá thời gian khởi động Pikafish'),60000);
+  function searchTimeout(){
    if(stage===3){send('stop');killTimer=setTimeout(()=>finish(false,'Quá thời gian dừng động cơ'),2500)}
    else finish(false,'Quá thời gian bắt tay UCI')
-  },limit);
+  }
   function send(s:string){if(!finished)child.stdin.write(s+'\n')}
   function finish(ok:boolean,message:string,terminal=false){
    if(finished)return;
-   finished=true;clearTimeout(timer);clearTimeout(killTimer);child.kill('SIGKILL');
+   finished=true;clearTimeout(timer);clearTimeout(killTimer);
+   lines.close();child.off('close',exit);child.stderr.off('data',log);
+   child.off('error',fail);child.stdin.off('error',fail);
+   if(ok)warm=child;
+   else{warm=undefined;child.kill('SIGKILL')}
    resolve({ok,terminal,reason:message,engine:who,rows:list.filter(Boolean)});
   }
   cancel=()=>finish(false,'Đã hủy');
-  child.on('error',e=>finish(false,e.message));
-  child.on('close',code=>finish(false,'Engine thoát '+code+(stderr?' · '+stderr.slice(-180):'')));
-  child.stdin.on('error',e=>finish(false,e.message));
-  child.stderr.on('data',v=>{stderr=(stderr+String(v)).slice(-400)});
-  createInterface({input:child.stdout}).on('line',raw=>{
+  const fail=(e:Error)=>finish(false,e.message);
+  const exit=(code:number|null)=>finish(false,'Engine thoát '+code+' '+stderr.slice(-180));
+  const log=(v:Buffer)=>{stderr=(stderr+String(v)).slice(-400)};
+  if(!reused){child.on('error',()=>{});child.stdin.on('error',()=>{})}
+  child.on('error',fail);child.on('close',exit);child.stdin.on('error',fail);child.stderr.on('data',log);
+  const lines=createInterface({input:child.stdout});
+  lines.on('line',raw=>{
    if(finished)return;
    const l=raw.trim();
    if(l.startsWith('id name '))who=l.slice(8);
-   if(l==='uciok'&&stage===1){stage=2;send('setoption name Threads value 1\nsetoption name Hash value 32\nsetoption name EvalFile value '+path.join(cwd,'pikafish.nnue')+'\nsetoption name MultiPV value '+multi+'\nisready')}
-   if(l==='readyok'&&stage===2){stage=3;send('position fen '+f+'\n'+command)}
+   if(l==='uciok'&&stage===1){stage=2;if(reused)send('ucinewgame\nsetoption name MultiPV value '+multi+'\nisready');else send('setoption name Threads value 1\nsetoption name Hash value 16\nsetoption name EvalFile value '+path.join(cwd,'pikafish.nnue')+'\nsetoption name MultiPV value '+multi+'\nisready')}
+   if(l==='readyok'&&stage===2){stage=3;clearTimeout(timer);timer=setTimeout(searchTimeout,limit);send('position fen '+f+'\n'+command)}
    if(l.startsWith('bestmove ')){
     const mv=l.split(/\s+/)[1],terminal=/^(0000|none|\(none\))$/.test(mv);
     finish(stage===3&&(terminal||(/^[a-i][0-9][a-i][0-9]$/.test(mv)&&list.some(Boolean))),terminal?'Hết nước':'',terminal);return;
@@ -80,7 +89,7 @@ function run(f:string,side:number,command:string,multi:number,onRows:(r:Row[])=>
    const sq=(s:string)=>s.charCodeAt(0)-97+9*(9-Number(s[1]));
    const pv=m[4].trim().split(/\s+/).slice(0,15).filter(x=>/^[a-i][0-9][a-i][0-9]$/.test(x)).map(x=>sq(x)*90+sq(x.slice(2)));
    if(!pv.length)return;
-   let v=Number(m[3]);if(m[2]==='mate')v=(v>=0?1:-1)*(50000-Math.abs(v));
+   let v=Number(m[3]);if(m[2]==='mate')v=(v>=0?1:-1)*(30000-Math.abs(v));
    list[idx]={pv,v:side===1?v:-v,d:Number(m[1])};
    onRows(list.filter(Boolean));
   });
@@ -107,7 +116,7 @@ async function selfTest(){
 export function registerPikafish(app:Express){
  app.get('/api/pikafish/health',async(_req,res)=>{
   res.setHeader('Cache-Control','no-store');
-  if(!ready&&!busy&&Date.now()-lastCheck>300000)void selfTest();
+  if(!ready&&!busy&&Date.now()-lastCheck>15000)void selfTest();
   if(checking&&!installing)await checking;
   // Report the startup test and subsequent request counters.
   res.json({ready,engine,version,tests,successes,failures,busy,installing,glibc:runtime,reason,testedAt});
@@ -115,7 +124,7 @@ export function registerPikafish(app:Express){
  app.post('/api/pikafish',async(req,res)=>{
   const {board:b,side,depth,quick}=req.body||{};
   if(!Array.isArray(b)||b.length!==90||![1,2].includes(side)||!Number.isInteger(depth)||depth<1||depth>128||b.some(p=>!Number.isInteger(p)||p!==0&&!(p>=17&&p<=23||p>=33&&p<=39))||[21,37].some(k=>b.filter(p=>p===k).length!==1)){res.sendStatus(400);return}
-  if(!ready&&!busy&&Date.now()-lastCheck>300000)void selfTest();
+  if(!ready&&!busy&&Date.now()-lastCheck>15000)void selfTest();
   if(installing){res.sendStatus(503);return}
   if(checking)await checking;
   if(busy){res.sendStatus(429);return}

@@ -42,7 +42,7 @@ export default function Lobby({ socket, rooms, archives, playerId }: { socket: S
       <div>
         <div className="hero-kicker">Đang chơi · {rooms.length} bàn live</div>
         <h1>Cờ Tướng Việt - Trí Tuệ Việt</h1>
-        <a href="/hoc-co.html" style={{display:'inline-block',background:'#fff4d6',color:'#703114',padding:'10px 16px',borderRadius:12,fontWeight:700,textDecoration:'none'}}>Luyện cờ riêng · Ôn tập &amp; luyện nhớ →</a>
+        <a href="/hoc-co.html" style={{display:'inline-block',background:'#fff4d6',color:'#703114',padding:'10px 16px',borderRadius:12,fontWeight:700,textDecoration:'none'}}>Học CBL · Đấu theo book · Tách gộp →</a>
         <p>Chơi Cờ Tướng hoặc Cờ Úp online qua link. Có đồng hồ, chat, hoàn cờ, tỷ số bàn, lưu ván và xem lại lịch sử nước đi.</p>
       </div>
       <div className="actions"><button onClick={() => setOpen(true)}>Tạo bàn mới</button><button className="secondary" onClick={() => { socket?.emit('room:list'); socket?.emit('archive:list'); }}>Làm mới</button></div>
