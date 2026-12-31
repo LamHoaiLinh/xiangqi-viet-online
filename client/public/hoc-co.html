@@ -68,7 +68,7 @@ input,select{font-size:16px}
 }
 @media(orientation:landscape) and (max-height:540px){
  body:has(#game:not([hidden])){padding:5px}
- body:has(#game:not([hidden])) header{display:none}
+ body:has(#game:not([hidden]))>header{display:none}
  #game{gap:7px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
  #game aside{padding:9px}
  #game .row button{padding:5px;font-size:14px}
@@ -156,6 +156,15 @@ html.lhl-focus #studyAI #anList{max-height:35dvh}
 #studyAI .reportHint{font-size:12px;color:#4b665c;margin:7px 0;line-height:1.45}
 #studyAI .reportChart{height:164px;max-height:164px;cursor:pointer}
 #studyAI progress{width:100%;accent-color:#09654f}
+#crumb button{border:0}
+#driveBox .bookgrid>output{border:1px dashed #c5dad2}
+#driveBox #outCode:not(:empty){font-size:clamp(12px,3.45vw,16px);overflow-wrap:anywhere}
+#game #choices button:hover{background:#fff4e9}
+body>header button:active{transform:translateY(1px)}
+#game #choices button:focus-visible,button:focus-visible{outline:3px solid #e6b458;outline-offset:1px}
+#game>div{min-width:0}
+@media(min-width:760px){#lib{padding:22px}#list button{padding:12px}#lib>.row{max-width:360px}#driveBox{padding:14px 22px}#driveBox .row{grid-template-columns:repeat(4,minmax(0,1fr))}#driveBox .bookgrid:last-of-type{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:350px){body>header button{font-size:11.5px;gap:2px;padding:0 1px}body>header svg{width:12px}}
 </style><style>
 dialog.extra{color:#183932;background:#fafaf4;width:min(94vw,540px);max-height:90dvh;overflow:auto;border:1px solid #aac5b9;border-radius:16px;padding:16px;box-sizing:border-box}
 .extra::backdrop{background:#08292399}.extra section,#drop{padding:13px;background:#ecf3eb;border-radius:12px;margin:12px 0}.extra input,.extra select{max-width:100%;box-sizing:border-box}.extra progress{width:100%;accent-color:#00694a}.extra button{margin:3px 1px}
@@ -176,8 +185,100 @@ dialog.extra{color:#183932;background:#fafaf4;width:min(94vw,540px);max-height:9
 #driveBox .row{flex-wrap:wrap}
 #driveBox button[hidden]{display:none}
 @media(max-height:540px){#game:has(#choices:not(:empty)) #board{max-height:47dvh}#game #choices:not(:empty){max-height:100px}}
+:root{--jade:#086353;--edge:#d7e4df;--ink:#153d36;--pale:#ecf4f1;--shade:0 3px 12px #173f3310}
+body{background:#f2f6f4;color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;padding:12px;max-width:1000px}
+button,label,select,input,body>header a{border:1px solid var(--edge);border-radius:10px;background:#f4f8f6;font-size:14px;font-weight:600;line-height:1.25;padding:9px 8px;min-height:42px;color:var(--ink)}
+.main,#driveBox label{background:var(--jade);border-color:var(--jade);color:white}
+button:disabled{opacity:1;color:#71837d;background:#edf1ef;border-color:#e4ebe7}
+button:active:not(:disabled),body>header a:active{background:#dcebe5;color:#164c3e}
+body>header{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;padding:0 0 12px}
+body>header button,body>header a{display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;height:44px;text-decoration:none;padding:0 4px;background:white;box-shadow:0 1px 2px #1231}
+body>header svg,.entry-icon svg{width:18px;height:18px;flex:none}
+body>header a{grid-column:1/-1;justify-content:space-between;border:0;background:none;box-shadow:none;height:30px;min-height:30px;font-size:13px;color:#48685f}
+body>header a:after{content:"LHL   /   CỜ TƯỚNG";letter-spacing:2px;color:#256254;font-size:11px;font-weight:750}
+body>header #home{background:#104f45;color:white;border-color:#104f45}
+#lib,#game aside,#driveBox,dialog.extra{background:white;border:1px solid var(--edge);box-shadow:var(--shade);border-radius:16px;padding:15px}
+#driveBox{padding:10px 14px}
+#driveBox>summary{padding:3px 0;font-size:16px;display:flex;align-items:center;justify-content:space-between}
+#driveBox>summary:after{content:'＋';font-size:19px;color:var(--jade)}
+#driveBox[open]>summary:after{content:'−'}
+#driveBox>summary::-webkit-details-marker{display:none}
+#driveBox[open]>summary{padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--edge)}
+#driveBox .row,#driveBox .bookgrid,#lib>.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#driveBox .row button,#driveBox .bookgrid>*{display:flex;align-items:center;justify-content:center;padding:6px;min-height:46px;font-size:14px}
+#driveBox #inCode{display:block;font-size:16px;text-align:center;letter-spacing:1px;text-transform:uppercase}
+#driveBox #inCode::placeholder{text-transform:none;letter-spacing:0}
+#driveBox #outCode{background:var(--pale);font-size:16px;border-radius:10px}
+#outCode:empty:before{content:"Chưa có mã";color:#657f76;font-size:13px;letter-spacing:0}
+#driveBox #pushBook,#saveConfig{width:100%}
+#driveBox hr{height:1px;border:0;background:var(--edge);margin:17px 0}
+#driveBox small,#driveBox p,#lib details{font-size:13px;line-height:1.55;color:#536e66}
+#driveBox>p:last-child{margin:8px 0 0}
+#driveBox>b{font-size:16px}
+#driveBox .bookgrid+ b{display:block;margin-top:16px}
+#cloudStatus{padding:9px 0}
+h2,#heading{line-height:1.25;font-family:inherit;font-size:21px;font-weight:700;margin:0 0 8px}
+#lib summary{cursor:pointer;font-weight:600;padding:5px 0}
+#lib>.row{margin:8px 0}
+#remove,#clearSetup{color:#994439;background:#fff7f4;border-color:#f1dcd4}
+#info,#count{font-size:13px;color:#507067}
+#crumb{padding-top:10px;border-top:1px solid var(--edge);margin-top:12px}
+#crumb button{padding:3px 4px;min-height:32px}
+#find{background:#f5f8f7;border:1px solid var(--edge);font-size:16px;font-weight:400;margin:6px 0 10px;padding:11px 13px}
+#list button{padding:11px 2px;gap:10px;font-size:15px;border:0;border-bottom:1px solid #edf2ef}
+#list .entry-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#e7f3ee;color:#16735d}
+#list small{font-size:12px;color:#647c73}
+#game>div>.row{display:grid;grid-template-columns:1fr .8fr 1fr 1.4fr;gap:5px}
+#game>div>.row button,#game #actions button{font-size:14px;padding:6px 3px;min-height:42px}
+#turn{text-align:center;font-size:13px}
+#game #actions.manualNav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0}
+#game #actions.manualNav button:nth-child(n+5){grid-column:span 2;background:#e7f2ee;color:#0d5848;border-color:#d7e7e0}
+#game #choices:not(:empty){background:#e3eeea;margin:0 auto 4px;padding:5px;gap:5px}
+#game #choices button{color:#a13c09;border-color:#dfded3}
+#game #choices button:active{background:#ffe2c6}
+#board{border-radius:15px;box-shadow:var(--shade)}
+#positionEditor{width:min(97vw,500px);padding:12px;max-height:96dvh}
+#positionEditor h2{margin:0;font-size:18px}
+#positionEditor nav{margin:6px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#positionEditor button{padding:5px 2px;font-size:13px;min-height:38px}
+#positionEditor #setupBoard{display:block;width:100%;max-height:50dvh;touch-action:none;user-select:none}
+#pieceTray{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+#pieceTray button{background:#fffdf5;border:1.5px solid currentColor;border-radius:50%;aspect-ratio:1;min-height:0;max-width:46px;width:100%;margin:auto;font:bold 22px/1 serif}
+#pieceTray button:nth-child(-n+7){color:#b8251c}
+#positionEditor [aria-pressed=true]{background:#ffe8af;box-shadow:inset 0 0 0 2px #b97419}
+#setupHint{font-size:13px;color:#80411b;margin:5px 0;min-height:21px;text-align:center}
+#positionEditor #runSetup{grid-column:span 2}
+#positionEditor .row button{padding:5px 10px}
+@media(max-width:759px){
+ body>header{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ body{padding:9px}
+ body>header button{font-size:clamp(12px,3.35vw,14px);gap:4px}
+ #game>div>.row button{font-size:clamp(11px,3.15vw,14px)}
+ #lib,#driveBox{padding:12px}
+ #game aside{padding:8px}
+ #game #actions button{font-size:clamp(12px,3.5vw,14px)}
+ #driveBox .row button{font-size:13px}
+}
+@media(max-width:365px){body>header svg{width:14px}#game>div>.row{grid-template-columns:1fr .82fr 1fr 1.25fr}#turn{font-size:11px}}
+@media(hover:hover){button:not(:disabled):hover{filter:brightness(.95)}#list button:hover{background:#f1f7f4}}
+#crumb button{border:0}
+#driveBox .bookgrid>output{border:1px dashed #c5dad2}
+#driveBox #outCode:not(:empty){font-size:clamp(12px,3.45vw,16px);overflow-wrap:anywhere}
+#game #choices button:hover{background:#fff4e9}
+body>header button:active{transform:translateY(1px)}
+#game #choices button:focus-visible,button:focus-visible{outline:3px solid #e6b458;outline-offset:1px}
+#game>div{min-width:0}
+@media(min-width:760px){#lib{padding:22px}#list button{padding:12px}#lib>.row{max-width:360px}#driveBox{padding:14px 22px}#driveBox .row{grid-template-columns:repeat(4,minmax(0,1fr))}#driveBox .bookgrid:last-of-type{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:350px){body>header button{font-size:11.5px;gap:2px;padding:0 1px}body>header svg{width:12px}}
 </style>
-<header><a href="/">‹ Sảnh cờ</a><button class="main" id="quickBot">Đấu máy</button><button id="home">Thư viện</button><button id="cup">Đấu giải</button><button id="tools">Tách gộp CBL</button><button id="photo">Dán ảnh</button></header><dialog class="extra" id="summaryBox"><nav><h2>Kết quả luyện</h2><button onclick="this.closest('dialog').close()">Đóng</button></nav><p id="resultStats"></p><div id="mistakes"></div></dialog><dialog class="extra" id="bookTools"><nav><h2>Tách gộp CBL</h2><button onclick="this.closest('dialog').close()">Đóng</button></nav>
+<header><a href="/">‹ Sảnh cờ</a><button id="quickBot"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6h14v13H5z M9 10v2m6-2v2m-6 4h6M12 6V2m-2 0h4M2 10v5m20-5v5"/></svg>Đấu máy</button><button id="home"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 4h5q4 0 4 3q0-3 4-3h5v15h-5q-4 0-4 2q0-2-4-2H3zM12 7v14"/></svg>Thư viện</button><button id="cup"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3h12v5a6 6 0 0 1-12 0zM6 5H2q0 7 6 7m10-7h4q0 7-6 7m-4 2v6m-5 1h10"/></svg>Đấu giải</button><button id="tools"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 4h3c6 0 4 16 10 16h4m-4-4 4 4-4 3M4 20h3c6 0 4-16 10-16h4m-4-3 4 3-4 4"/></svg>Tách gộp CBL</button><button id="setPosition"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 20h18M6 16v-5m6 5V4m6 12V8"/></svg>Phân tích</button><button id="photo"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 4h18v16H3zM3 17l6-6 4 4 3-3 5 5M16 8a1 1 0 1 0 0 .1"/></svg>Dán ảnh</button></header><dialog class="extra" id="positionEditor" aria-labelledby="setupTitle">
+<div class="row"><h2 id="setupTitle">Phân tích · Xếp cờ</h2><button onclick="this.closest('dialog').close()">Đóng</button></div>
+<nav><button id="startSetup">Khai cuộc</button><button id="clearSetup">Bàn trống</button><button id="undoSetup">Hoàn tác</button></nav>
+<svg id="setupBoard" viewBox="-32 -32 480 532"></svg>
+<div id="setupHint" role="status"></div><div id="pieceTray"></div>
+<nav><button id="moveSetup" data-tool="-1">Di chuyển</button><button id="eraseSetup" data-tool="0">Xóa quân</button><button id="flipSetup">Đảo bàn</button></nav>
+<nav><button id="sideSetup">Đỏ đi trước</button><button class="main" id="runSetup">Phân tích nước đi</button></nav>
+</dialog><dialog class="extra" id="summaryBox"><nav><h2>Kết quả luyện</h2><button onclick="this.closest('dialog').close()">Đóng</button></nav><p id="resultStats"></p><div id="mistakes"></div></dialog><dialog class="extra" id="bookTools"><nav><h2>Tách gộp CBL</h2><button onclick="this.closest('dialog').close()">Đóng</button></nav>
 <section><b>Tách ván đang học</b><p id="splitHint"></p>
 <button id="extract">Cả ván</button><button id="subtree">Từ thế này</button><button id="linesOut">Mỗi biến một ván</button><div id="splitStatus"></div></section>
 <b>Gộp book</b><div id="drop">Thả tệp hoặc thư mục vào đây<br><small>Chỉ lấy .cbl trong mọi thư mục con</small><p><input type="file" multiple accept=".cbl" id="many"></p><label>Chọn thư mục<input type="file" multiple webkitdirectory id="folderPick"></label></div>
@@ -203,7 +304,7 @@ dialog.extra{color:#183932;background:#fafaf4;width:min(94vw,540px);max-height:9
 <div style="margin:10px 0">
 <button type="button" id="copyGuide" style="width:100%">Sao chép prompt hướng dẫn Drive</button>
 <small id="guideStatus" role="status" style="display:block;margin-top:5px">Dán vào AI bạn dùng để được hướng dẫn từng bước. Prompt không chứa thông tin tài khoản.</small>
-<textarea hidden readonly aria-label="Prompt hướng dẫn Google Drive" id="driveGuide" style="width:100%;box-sizing:border-box;font-size:16px;margin-top:8px;height:12rem">Hãy hướng dẫn tôi bằng tiếng Việt, như đang ngồi cạnh một người chưa biết lập trình, thiết lập Google Drive riêng cho ứng dụng học cờ tướng LHL đang chạy tại https://xiangqi-viet-online.onrender.com/hoc-co.html?v=guide27 . Mục tiêu là mở cùng một kho kỳ phổ và đồng bộ tiến độ ôn tập, luyện nhớ giữa điện thoại và máy tính. Ứng dụng đã có sẵn chức năng này. Tôi chỉ cần cấu hình, không cần viết mã, thuê máy chủ hay triển khai lại.
+<textarea hidden readonly aria-label="Prompt hướng dẫn Google Drive" id="driveGuide" style="width:100%;box-sizing:border-box;font-size:16px;margin-top:8px;height:12rem">Hãy hướng dẫn tôi bằng tiếng Việt, như đang ngồi cạnh một người chưa biết lập trình, thiết lập Google Drive riêng cho ứng dụng học cờ tướng LHL đang chạy tại https://xiangqi-viet-online.onrender.com/hoc-co.html?v=studio28 . Mục tiêu là mở cùng một kho kỳ phổ và đồng bộ tiến độ ôn tập, luyện nhớ giữa điện thoại và máy tính. Ứng dụng đã có sẵn chức năng này. Tôi chỉ cần cấu hình, không cần viết mã, thuê máy chủ hay triển khai lại.
 
 Đầu tiên hỏi tôi đang dùng thiết bị, trình duyệt nào, đã làm tới đâu và đã có cấu hình hoạt động trên máy khác chưa. Sau đó hướng dẫn từng bước, chờ tôi xác nhận trước khi đi tiếp. Mỗi bước cho đường dẫn, tên nút tiếng Anh kèm nghĩa tiếng Việt, nội dung cần nhập và dấu hiệu làm đúng. Nếu giao diện Google thay đổi, tra tài liệu Google chính thức khi có thể, hoặc hỏi tôi ảnh màn hình đã che thông tin riêng. Không yêu cầu gửi mật khẩu, OTP, Client Secret, API key, token, mã chuyển book hoặc tệp cờ. Tôi tự nhập thông tin vào ứng dụng.
 
@@ -368,7 +469,7 @@ function more(){
  let i=$('list').childElementCount
  for(let row of (shown||[]).slice(i,i+60)){
  let el=button('list','',()=>row.type==='folder'?showFolder(row.path,true):row.type==='file'?readBook(row.row):openItem(row.row))
- let icon=document.createElement('span');icon.className='entry-icon';icon.textContent=row.type==='folder'?'📁':row.type==='file'?'📖':'♟';icon.setAttribute('aria-hidden','true')
+ let icon=document.createElement('span');icon.className='entry-icon';icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="'+(row.type==='folder'?'M2 6Q2 4 4 4h5l3 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2zM2 10h20':row.type==='file'?'M5 2h10l4 4v16H5zM8 10h8m-8 4h8m-8 4h5':'M12 3a4 4 0 1 0 .1 0M9 11l-3 7h12l-3-7M4 21h16')+'"/></svg>';icon.setAttribute('aria-hidden','true')
  let body=document.createElement('span');body.className='entry-body'
  let title=document.createElement('strong');title.textContent=row.name;body.append(title)
  if(row.detail){let sub=document.createElement('small');sub.textContent=row.detail;body.append(sub)}
@@ -624,26 +725,55 @@ function finishLesson(drop){
  $('summaryBox').showModal()
 }
 function renderBoard(pos,selected,n,mode,coord,targetSvg){
- let svg='<rect x="-31" y="-31" width="478" height="530" rx="18" fill="#d5f2cb" stroke="#427657" stroke-width="3"/>'
- for(let i=0;i<10;i++)svg+='<path stroke="#547759" d="M0 '+i*52+'h416"/>'
- for(let i=0;i<9;i++)svg+='<path stroke="#547759" d="M'+i*52+' 0'+(i&&i<8?'v208m0 52v208':'v468')+'"/>'
- svg+='<path stroke="#547759" d="M156 0l104 104m0 -104L156 104M156 364l104 104m0 -104L156 468"/><text x="208" y="240" text-anchor="middle" fill="#537854" font-size="17">SỞ HÀ　 ·　 HÁN GIỚI</text>'
+ let svg='<rect x="-31" y="-31" width="478" height="530" rx="18" fill="#e0f0db" stroke="#437460" stroke-width="3"/>'
+ for(let i=0;i<10;i++)svg+='<path stroke="#668671" d="M0 '+i*52+'h416"/>'
+ for(let i=0;i<9;i++)svg+='<path stroke="#668671" d="M'+i*52+' 0'+(i&&i<8?'v208m0 52v208':'v468')+'"/>'
+ svg+='<path stroke="#668671" d="M156 0l104 104m0 -104L156 104M156 364l104 104m0 -104L156 468"/><text x="208" y="240" text-anchor="middle" fill="#537854" font-size="17">SỞ HÀ　 ·　 HÁN GIỚI</text>'
  pos.forEach((p,i)=>{
  let [x,y]=coord(i),ink=p>>4===1?'#bc241a':'#182724'
  if(p)svg+='<g transform="translate('+x+' '+y+')" fill="'+ink+'"><circle r="23" stroke="'+ink+'" stroke-width="2.4" fill="'+(selected===i?'#ffe171':'#fffef5')+'"/><text y="11" font-size="32" font-weight="bold" text-anchor="middle">'+((p>>4===1?' 車馬相仕帥炮兵':' 車馬象士將砲卒')[p&15]||'')+'</text></g>'
  if(mode==='train'&&hint&&i===(hint===1?n.c[0]?.a:n.c[0]?.b))svg+='<circle cx="'+x+'" cy="'+y+'" r="24" stroke="#008bbb" stroke-width="4" fill="none"/>'
  })
+ // Route overlapping ranks/files in separate lanes. Keep the tip on the board point.
+ const routes=n.c.map((m,i)=>{
+  let [x,y]=coord(m.a),[u,v]=coord(m.b),dx=u-x,dy=v-y
+  const horse=Math.abs(dx*dy)===5408
+  const mx=x+(horse&&Math.abs(dx)>52?dx/2:0),my=y+(horse&&Math.abs(dy)>52?dy/2:0)
+  const angle=Math.atan2(v-my,u-mx),a=Math.cos(angle),b=Math.sin(angle)
+  return {m,i,x,y,u,v,mx,my,a,b,horse,len:Math.hypot(dx,dy),axis:!dy?'h'+y:!dx?'v'+x:null}
+ }).filter(({i})=>!(mode==='train'&&(hint<3||i)||mode==='view'&&n.c.length===1))
+ const placed=[]
+ for(const r of routes.slice().sort((p,q)=>q.len-p.len)){
+  const {x,y,u,v,a,b,axis}=r
+  const peers=routes.filter(t=>axis&&t.axis===axis&&t!==r&&
+    (a?Math.max(Math.min(x,u),Math.min(t.x,t.u))<Math.min(Math.max(x,u),Math.max(t.x,t.u)):
+       Math.max(Math.min(y,v),Math.min(t.y,t.v))<Math.min(Math.max(y,v),Math.max(t.y,t.v))))
+  let best=Infinity
+  for(const offset of (peers.length?[22,14,6,0,-8,-16,-22]:[0,12,-12,20,-20])){
+   const cx=u-a*18-b*offset,cy=v-b*18+a*offset
+   let cost=Math.abs(offset-(peers.length?22:0))
+   if(cx< -17||cx>433||cy< -17||cy>485)cost+=10000
+   for(const t of placed){
+    const gap=Math.hypot(cx-t.cx,cy-t.cy)
+    cost+=Math.max(0,16-Math.hypot(cx-t.u,cy-t.v))*15+Math.max(0,16-Math.hypot(u-t.cx,v-t.cy))*15
+    cost+=Math.max(0,31-gap)*100
+    if(peers.includes(t))cost+=Math.max(0,8-Math.abs(offset-t.offset*(a*t.a+b*t.b)))*5
+   }
+   if(cost<best){best=cost;Object.assign(r,{offset,cx,cy})}
+  }
+  placed.push(r)
+ }
  let heads=''
- n.c.forEach((m,i)=>{
- if(mode==='train'&&(hint<3||i)||mode==='view'&&n.c.length===1)return
- let [x,y]=coord(m.a),[u,v]=coord(m.b),dx=u-x,dy=v-y
- let mid=Math.abs(dx*dy)===5408?[x+(Math.abs(dx)>52?dx/2:0),y+(Math.abs(dy)>52?dy/2:0)]:[x,y]
- let angle=Math.atan2(v-mid[1],u-mid[0]),color=mode==='ai'?(m.wrong?'#bf1717':i?'#007657':'#cd5106'):mode!=='review'?'#cd5106':progress.done[m.id]?'#697875':m===next(n)?'#007657':'#cd5106'
- let attr=mode==='view'?' data-m="'+i+'" style="cursor:pointer"':''
- let d='M'+x+' '+y+' L'+mid.join(' ')+' L'+u+' '+v
- svg+='<path d="'+d+'" stroke="'+color+'" fill="none" stroke-width="7" '+attr+' stroke-linecap="round"/><path '+attr+' d="'+d+'" stroke="transparent" fill="none" stroke-width="19"/>'
- heads+='<g '+attr+' transform="translate('+u+' '+v+')"><path transform="rotate('+angle*180/Math.PI+')" d="M0 0 Q-31 -29 -32 0 Q-31 29 0 0" fill="'+color+'" stroke="white"/><text x="'+(-19*Math.cos(angle))+'" y="'+(6-19*Math.sin(angle))+'" text-anchor="middle" font-size="'+(i>=9?13:18)+'" font-family="Arial" font-weight="bold" fill="white">'+(m.wrong?'X':i+1)+'</text></g>'
- })
+ for(const r of routes){
+ const {m,i,x,y,u,v,mx,my,a,b,offset,cx,cy,horse}=r
+ const color=mode==='ai'?(m.wrong?'#bf1717':i?'#007657':'#b94909'):mode!=='review'?'#b94909':progress.done[m.id]?'#697875':m===next(n)?'#007657':'#b94909'
+ const attr=mode==='view'?' data-m="'+i+'" style="cursor:pointer"':''
+ const sx=horse?mx:x+a*16-b*offset*.55,sy=horse?my:y+b*16+a*offset*.55
+ const d='M'+(horse?(x+(mx-x)*.34)+' '+(y+(my-y)*.34)+' L'+mx+' '+my:sx+' '+sy)+' Q'+((sx+cx)/2-b*offset*.23)+' '+((sy+cy)/2+a*offset*.23)+' '+cx+' '+cy
+ svg+='<g '+attr+' fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="'+d+'" stroke="#fffdf2" stroke-width="7"/><path d="'+d+'" stroke="'+color+'" stroke-width="4.5"/><path d="'+d+'" stroke="transparent" stroke-width="9"/></g>'
+ const angle=Math.atan2(v-cy,u-cx)*180/Math.PI,len=Math.hypot(u-cx,v-cy)
+ heads+='<g '+attr+' transform="translate('+cx+' '+cy+')"><path transform="rotate('+angle+')" d="M5 -12 L'+len+' 0 5 12 A13 13 0 1 1 5 -12Z" fill="'+color+'" stroke="white" stroke-width="1.5" stroke-linejoin="round"/><text y="5.6" text-anchor="middle" font-size="'+(i>=9?14:17)+'" font-family="Arial" font-weight="bold" fill="white">'+(m.wrong?'X':i+1)+'</text></g>'
+ }
  targetSvg.innerHTML=svg+trace(coord,n.parent?n:null)+heads
 }
 function notation(m,pieceCode){
@@ -1202,6 +1332,7 @@ task('pushBook',async()=>{
 
 
 // LHL mobile: board indices run from a9 to i0. Shared by UI and worker.
+const opening=Uint8Array.from([33,34,35,36,37,36,35,34,33,...Array(9).fill(0),0,38,0,0,0,0,0,38,0,39,0,39,0,39,0,39,0,39,...Array(18).fill(0),23,0,23,0,23,0,23,0,23,0,22,0,0,0,0,0,22,0,...Array(9).fill(0),17,18,19,20,21,20,19,18,17])
 function rules(){
  const abs=Math.abs, val=[0,900,420,205,205,20000,450,105]
  function attack(b,a,t){
@@ -1409,7 +1540,7 @@ async function mergeBooks(rows){
 const R=rules(),D=$('duel'),P=$('botSetup'),signal=$('signal'),rank=$('rankBot'),scope=$('scopeBot'),path=$('pathBot')
 const titles='Dân binh|Quân sĩ|Ngũ trưởng|Thập trưởng|Đội trưởng|Cai đội|Quản cơ|Chưởng cơ|Lãnh binh|Đề đốc|Đô đốc|Đại đô đốc|Đại tướng quân|Thái úy|Quốc công Tiết chế'.split('|')
 const times=[.15,.2,.26,.33,.42,.54,.69,.88,1.12,1.43,1.82,2.32,2.95,3.77,4.8]
-const opening=Uint8Array.from([33,34,35,36,37,36,35,34,33,...Array(9).fill(0),0,38,0,0,0,0,0,38,0,39,0,39,0,39,0,39,0,39,...Array(18).fill(0),23,0,23,0,23,0,23,0,23,0,22,0,0,0,0,0,22,0,...Array(9).fill(0),17,18,19,20,21,20,19,18,17])
+
 let config={level:3,side:2,depth:3,ms:300,scope:'auto',path:''}
 try{Object.assign(config,JSON.parse(localStorage.lhlDuel||'{}'))}catch{}
 let b,s,chosen=-1,reverse=false,history=[],snap,gameRows=[],current,worker,timeout,job=0,waiting=false,paused=false,finished=false,source='',engineKey='',catalogRef,ready=false,pendingIndex=false,mergeWorker,download,group=new Map(),draftSide
@@ -1899,9 +2030,9 @@ function addLine(path){
  return t
 }
 
-function inspect(board,turn,moves){
+function inspect(board,turn,moves,reverse=false){
  let old=[initial,nodes,n,flip]
- initial=board.slice();nodes=[{id:0,c:[],side:turn,leaves:1}];flip=false
+ initial=board.slice();nodes=[{id:0,c:[],side:turn,leaves:1}];flip=reverse
  try{n=addLine(moves);analysisWeb(()=>{[initial,nodes,n,flip]=old})}catch(e){[initial,nodes,n,flip]=old;alert(e.message)}
 }
 function analysisWeb(restore){
@@ -2166,6 +2297,64 @@ async function loadPic(f){
 $('imgFile').onchange=e=>loadPic(e.target.files[0])
 document.addEventListener('paste',e=>{if($('picture').open)loadPic(e.clipboardData.files[0])})
 c.onclick=e=>{let x=Math.floor(e.offsetX*c.width/c.clientWidth),y=Math.floor(e.offsetY*c.height/c.clientHeight);if(!corner){corner=[x,y];$('imgMsg').textContent='Chạm giao điểm góc dưới phải.'}else{recognize(...corner,x,y);corner=null}}
+})()
+;(()=>{
+ const D=$('positionEditor'),board=$('setupBoard'),msg=$('setupHint')
+ let cells=opening.slice(),turn=1,rev=false,tool=-1,from=-1,history=[]
+ const point=i=>{if(rev)i=89-i;return [i%9*52,Math.floor(i/9)*52]}
+ const names=['','Xe','Mã','Tượng','Sĩ','Tướng','Pháo','Tốt']
+ const remember=()=>{history.push(cells.slice());if(history.length>100)history.shift()}
+ function paint(){
+  renderBoard(cells,from,{c:[]},'edit',point,board)
+  $('undoSetup').disabled=!history.length
+  $('sideSetup').textContent=turn===1?'Đỏ đi trước':'Đen đi trước'
+  $('sideSetup').style.color=turn===1?'#ac3127':'#203634'
+  for(const el of D.querySelectorAll('[data-tool]'))el.setAttribute('aria-pressed',String(+el.dataset.tool===tool))
+  msg.textContent=tool===-1?(from<0?'Chạm quân rồi chạm ô đích để di chuyển.':'Chọn ô đích hoặc chạm lại để bỏ chọn.'):tool===0?'Chạm quân cần xóa.':'Chạm giao điểm để đặt '+names[tool&15]+(tool<32?' đỏ.':' đen.')
+ }
+ for(const side of [1,2])for(let k=1;k<=7;k++){
+  const id=16*side+k,el=button('pieceTray',(side===1?' 車馬相仕帥炮兵':' 車馬象士將砲卒')[k],()=>choose(id))
+  el.dataset.tool=id;el.title=names[k]+(side===1?' đỏ':' đen');el.setAttribute('aria-label',el.title)
+ }
+ function choose(id){tool=id;from=-1;paint()}
+ $('moveSetup').onclick=()=>choose(-1);$('eraseSetup').onclick=()=>choose(0)
+ $('setPosition').onclick=()=>{stop();D.showModal();paint();D.scrollTop=0}
+ $('startSetup').onclick=()=>{remember();cells=opening.slice();rev=false;turn=1;choose(-1)}
+ $('clearSetup').onclick=()=>{remember();cells.fill(0);choose(21)}
+ $('undoSetup').onclick=()=>{if(history.length)cells=history.pop();from=-1;paint()}
+ $('flipSetup').onclick=()=>{rev=!rev;paint()}
+ $('sideSetup').onclick=()=>{turn=3-turn;paint()}
+ board.onclick=e=>{
+  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(board.getScreenCTM().inverse()),x=Math.round(p.x/52),y=Math.round(p.y/52)
+  if(x<0||x>8||y<0||y>9)return
+  const i=rev?89-y*9-x:y*9+x
+  if(tool<0&&from<0){if(cells[i])from=i;paint();return}
+  if(from===i){from=-1;paint();return}
+  const code=tool<0?cells[from]:tool
+  if(code&&tool>0&&cells[i]!==code&&cells.filter(z=>z===code).length>=(code%16===7?5:code%16===5?1:2)){
+   msg.textContent='Đã đủ '+names[code&15]+'. Dùng Di chuyển hoặc Xóa quân.';return
+  }
+  remember();if(from>=0)cells[from]=0;cells[i]=code;from=-1;paint()
+ }
+ $('runSetup').onclick=()=>{
+  for(const side of [1,2]){
+   const who=side===1?'đỏ':'đen'
+   if(!cells.includes(16*side+5)){msg.textContent='Cần đặt Tướng '+who+' trong cung.';return}
+   const pawns=new Set()
+   for(let i=0;i<90;i++)if(cells[i]>>4===side){
+    const j=side===1?89-i:i,x=j%9,y=j/9|0,k=cells[i]&15
+    if(k===5&&(x<3||x>5||y>2)||k===4&&![3,5,13,21,23].includes(j)||k===3&&![2,6,18,22,26,38,42].includes(j)||k===7&&(y<3||y<5&&(x%2||pawns.has(x)))){
+     msg.textContent='Kiểm tra vị trí '+names[k]+' '+who+' ở hàng '+(Math.floor((rev?89-i:i)/9)+1)+' từ trên.';return
+    }
+    if(k===7&&y<5)pawns.add(x)
+   }
+  }
+  const kings=[cells.indexOf(21),cells.indexOf(37)]
+  if(kings[0]%9===kings[1]%9&&!cells.some((v,i)=>v&&i>kings[1]&&i<kings[0]&&i%9===kings[0]%9)){msg.textContent='Hai Tướng đang đối mặt. Đặt quân chắn hoặc di chuyển Tướng.';return}
+  if(rules().check(cells,3-turn)){msg.textContent='Bên đang bị chiếu phải đi trước. Kiểm tra lượt đi.';return}
+  inspect(cells,turn,[],rev)
+ }
+ D.onclose=()=>{if(mode==='train')auto()}
 })()
 </script></html>
 
