@@ -200,6 +200,24 @@ dialog.extra{color:#183932;background:#fafaf4;width:min(94vw,540px);max-height:9
 <div class="bookgrid"><button id="sendBook">Tạo mã gửi</button><output id="outCode"></output><input id="inCode" maxlength="6" placeholder="Mã 6 ký tự" autocapitalize="characters" autocomplete="off"><button class="main" id="takeBook">Nhận book</button></div>
 <small>ZIP tối đa 48 MB lưu tạm trên máy chủ. Ai có mã đều nhận được một lần. Chỉ chuyển book, không chuyển tiến độ.</small>
 <p role="status" id="bookMsg"></p><hr><b>Google Drive riêng</b>
+<div style="margin:10px 0">
+<button type="button" id="copyGuide" style="width:100%">Sao chép prompt hướng dẫn Drive</button>
+<small id="guideStatus" role="status" style="display:block;margin-top:5px">Dán vào AI bạn dùng để được hướng dẫn từng bước. Prompt không chứa thông tin tài khoản.</small>
+<textarea hidden readonly aria-label="Prompt hướng dẫn Google Drive" id="driveGuide" style="width:100%;box-sizing:border-box;font-size:16px;margin-top:8px;height:12rem">Hãy hướng dẫn tôi bằng tiếng Việt, như đang ngồi cạnh một người chưa biết lập trình, thiết lập Google Drive riêng cho ứng dụng học cờ tướng LHL đang chạy tại https://xiangqi-viet-online.onrender.com/hoc-co.html?v=guide27 . Mục tiêu là mở cùng một kho kỳ phổ và đồng bộ tiến độ ôn tập, luyện nhớ giữa điện thoại và máy tính. Ứng dụng đã có sẵn chức năng này. Tôi chỉ cần cấu hình, không cần viết mã, thuê máy chủ hay triển khai lại.
+
+Đầu tiên hỏi tôi đang dùng thiết bị, trình duyệt nào, đã làm tới đâu và đã có cấu hình hoạt động trên máy khác chưa. Sau đó hướng dẫn từng bước, chờ tôi xác nhận trước khi đi tiếp. Mỗi bước cho đường dẫn, tên nút tiếng Anh kèm nghĩa tiếng Việt, nội dung cần nhập và dấu hiệu làm đúng. Nếu giao diện Google thay đổi, tra tài liệu Google chính thức khi có thể, hoặc hỏi tôi ảnh màn hình đã che thông tin riêng. Không yêu cầu gửi mật khẩu, OTP, Client Secret, API key, token, mã chuyển book hoặc tệp cờ. Tôi tự nhập thông tin vào ứng dụng.
+
+Thông tin kỹ thuật để bạn hướng dẫn chính xác:
+• Đây là web dùng Google Identity Services dạng token trong trình duyệt và Google Picker. Nếu máy khác đã hoạt động, ưu tiên dùng lại cùng dự án Google Cloud, cùng OAuth Client ID và API key, cùng tài khoản và đúng tệp Drive cũ. Không tạo dự án mới cho từng thiết bị. Cấu hình lưu riêng từng trình duyệt. Nếu chưa thiết lập, hướng dẫn tôi vào https://console.cloud.google.com/ tạo hoặc chọn một dự án riêng. Kiểm tra đúng dự án ở mỗi bước.
+• Trong APIs &amp; Services → Library bật Google Drive API và Google Picker API. Ở Google Auth Platform thiết lập Branding, email hỗ trợ và liên hệ, Audience phù hợp. Với Gmail cá nhân chọn External, nếu đang Testing thêm email đăng nhập vào Test users. Không yêu cầu xuất bản công khai để thử riêng.
+• Data Access cần đúng hai phạm vi https://www.googleapis.com/auth/drive.file cho các tệp được chọn hoặc do ứng dụng tạo và https://www.googleapis.com/auth/drive.appdata cho tiến độ trong appDataFolder riêng. Không yêu cầu quyền toàn bộ Drive.
+• Clients → Create client → Web application. Authorized JavaScript origins chỉ nhập chính xác https://xiangqi-viet-online.onrender.com (không thêm dấu / cuối, đường dẫn hay tham số). Luồng token bật cửa sổ đăng nhập không cần tự thêm redirect URI. Chỉ lấy Client ID kết thúc bằng .apps.googleusercontent.com. Web tự lấy số dự án từ phần đầu Client ID cho Picker.
+• APIs &amp; Services → Credentials → Create credentials → API key trong cùng dự án. Giới hạn Websites (HTTP referrers) với https://xiangqi-viet-online.onrender.com/* và giới hạn API cho Google Picker API. Drive API dùng OAuth. Chỉ nhập khóa vào trang ứng dụng đúng tên miền, không gửi vào chat.
+• Trong thư viện của web mở ☰ Quản lý book → Google Drive riêng → Cấu hình Google. Chỉ rõ cách điền hai ô OAuth Client ID web và API key cho Google Picker rồi nhấn Lưu cấu hình trên máy → Đăng nhập Google → cấp cả hai quyền → Chọn ZIP / CBL trên Drive. Nếu chưa có tệp, hướng dẫn sao lưu và đưa một tệp .CBL hoặc .zip chứa CBL lên Drive trước. Chọn tệp, không chọn thư mục. Tên giống nhau chưa chắc cùng tệp. Nhập ZIP từ máy và chuyển book bằng mã 6 ký tự là các chức năng riêng, không liên kết Drive.
+• Thử đồng bộ bằng một ván: mở ván, đi vài nước, về thư viện, bấm Đồng bộ ngay, kiểm tra trạng thái, sau đó cấu hình máy thứ hai và chọn đúng cùng tệp, đồng bộ và kiểm tra lại. Nếu thử sửa book, sao lưu trước. Trong Phân tích đi thử → Lưu biến vào book → về thư viện → ☰ → Cập nhật từ máy lên Drive. Khi có bản sửa chờ gửi, ứng dụng ưu tiên bản trên máy. Nếu Drive cũng thay đổi, tải CBL.zip để bảo toàn bản trên máy trước khi đối chiếu. Không bảo tôi xóa dữ liệu, ghi đè hoặc ngắt liên kết khi chưa lưu.
+• Khi có lỗi, hỏi đúng thông báo rồi xử lý theo bước đang làm: origin_mismatch, 403 hoặc thiếu Test users, Picker trống hay khóa bị hạn chế sai, chặn cửa sổ đăng nhập trên Safari, phiên hết hạn, khác dự án, tài khoản hoặc ID tệp. Nếu đang mở trong Zalo, thử mở trực tiếp Safari hoặc Chrome. Không đề xuất mở khóa API không giới hạn. Kết thúc khi tôi xác nhận đã thấy cùng kho và tiến độ trên hai máy.</textarea>
+</div>
+
 <div class="row"><button id="loginDrive" class="main">Đăng nhập Google</button><button id="chooseZip">Chọn ZIP / CBL trên Drive</button><button id="syncNow">Đồng bộ ngay</button><button id="unlink">Ngắt kết nối</button></div>
 <small id="cloudStatus" role="status">Thiết lập kết nối lần đầu trong Cấu hình Google.</small>
 <details id="config"><summary>Cấu hình Google</summary>
@@ -929,6 +947,18 @@ async function setup(){
  finally{loadingGoogle=false;buttons()}
 }
 $('clientId').value=local.lhlClient||'';$('pickerKey').value=local.lhlPicker||''
+$('copyGuide').onclick=async()=>{
+ const box=$('driveGuide'),status=$('guideStatus')
+ try{
+  await navigator.clipboard.writeText(box.value)
+  box.hidden=true
+  status.textContent='Đã sao chép. Mở AI bạn dùng, dán prompt và gửi để bắt đầu.'
+ }catch{
+  box.hidden=false
+  box.focus();box.select();box.setSelectionRange(0,box.value.length)
+  status.textContent='Trình duyệt chặn sao chép tự động. Nhấn giữ nội dung bên dưới → Chọn tất cả → Sao chép.'
+ }
+}
 $('saveConfig').onclick=setup
 $('loginDrive').onclick=()=>{
  if(!window.google?.accounts||!window.google?.picker||!local.lhlClient){setup();return}
