@@ -362,6 +362,30 @@ async function index(file,keep=false){
  if(!rows.length)throw Error()
  files=rows;archive=file;if(keep)makeFolders();else catalog();window.dispatchEvent(new Event("lhl-library-loaded"))
 }
+function activeRecords(bytes){
+ const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.length),u=p=>view.getUint32(p,true)
+ const out=[]
+ const record=p=>bytes[p+19]===2&&utf.decode(bytes.subarray(p,p+15))==='CCBridge Record'
+ if(utf.decode(bytes.subarray(0,15))!=='CCBridgeLibrary'||u(16)!==3){
+  for(let p=0;(p=bytes.indexOf(67,p))>=0;p++)if(record(p)){
+   out.push({p,legacy:out.length+1});p+=2213
+  }
+  return out
+ }
+ const slots=u(60)
+ let p=66624+276*slots,legacy=0
+ for(let j=0;j<slots;j++){
+  const i=66624+276*j,capacity=4096*u(i+8),len=u(i+12)
+  if(p+capacity>bytes.length)throw Error()
+  if(capacity&&record(p))legacy++
+  if(u(i)===7){
+   if(len<2218||len>capacity||!record(p))throw Error()
+   out.push({p,len,order:u(i+4),legacy})
+  }
+  p+=capacity
+ }
+ return out.sort((a,b)=>a.order-b.order)
+}
 async function readBook(row){
  if(importing)return
  let id=++serial;say('Đang mở kỳ phổ '+leafName(row.name)+'…',true)
@@ -370,9 +394,10 @@ async function readBook(row){
  let buf=await (row.method?new Response(row.raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))):row.raw).arrayBuffer()
  if(id!==serial)return
  let bytes=new Uint8Array(buf),games=[]
- for(let p=0;(p=bytes.indexOf(67,p))>=0;p++){
- if(bytes[p+1]===67&&bytes[p+19]===2&&utf.decode(bytes.subarray(p,p+15))==='CCBridge Record'){
- games.push({p,name:(games.length+1)+'. '+wide.decode(bytes.subarray(p+180,p+308)).split('\0')[0]});p+=2213}}
+ for(const row of activeRecords(bytes)){
+  const title=wide.decode(bytes.subarray(row.p+180,row.p+308)).split('\0')[0]
+  games.push({...row,name:(games.length+1)+'. '+title,oldName:row.legacy+'. '+title})
+ }
  if(!games.length)throw Error()
  data=bytes;book=row;records=games;directory=row.parts.slice(0,-1);$('heading').textContent=leafName(row.name)
  say(games.length+' ván');list(games,start);scrollTo(0,0)
@@ -432,7 +457,7 @@ async function start(row){
  if(importing)return
  let seq=++serial
  try{
- activeOffset=row.p;let bytes=data.subarray(row.p,records[records.indexOf(row)+1]?.p),game=parse(bytes)
+ activeOffset=row.p;let bytes=data.subarray(row.p,row.len?row.p+row.len:undefined),game=parse(bytes)
  let hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes.subarray(0,game.length)))).join('-')
  if(seq!==serial)return
  nodes=game.nodes;initial=game.initial;let position=initial.slice(),prev=nodes[0]
@@ -444,7 +469,7 @@ async function start(row){
  if(t.c.length)t.side=position[t.c[0].a]>>4
  prev=t
  }
- key='lhl1/'+book.name+'/'+row.name+'/'+hash
+ key='lhl1/'+book.name+'/'+(row.oldName||row.name)+'/'+hash
  state=JSON.parse(localStorage.getItem(key)||'null')||{scores:{},rounds:{}}
  $('moveRecord').open=false
  try{for(let path of JSON.parse(localStorage.getItem('lines/'+key)||'[]'))addLine(path)}catch{}
@@ -1092,12 +1117,11 @@ function robot(){
     if((row.size||row.raw.size)>134217728||row.method&&row.method!==8)throw Error()
     let bytes=new Uint8Array(await (row.method?new Response(row.raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))):row.raw).arrayBuffer())
     let found=false
-    for(let i=0;(i=bytes.indexOf(67,i))>=0;i++){
-     if(bytes[i+19]!==2||utf.decode(bytes.subarray(i,i+15))!=='CCBridge Record')continue
+    for(const {p:i,len} of activeRecords(bytes)){
      found=true
      let g
-     try{g=parse(bytes.subarray(i))}catch{bad++;continue}
-     visit(g,idx,bytes[i+2112]);ok++;i+=g.length-1
+     try{g=parse(bytes.subarray(i,len?i+len:undefined))}catch{bad++;continue}
+     visit(g,idx,bytes[i+2112]);ok++
     }
     if(!found)bad++
    }catch(e){if(e.message?.startsWith('Kho quá lớn'))throw e;bad++}postMessage({progress:idx+1,total:rows.length})
@@ -1144,7 +1168,7 @@ async function mergeBooks(rows){
  }
  function set(i,k,v){chunks[i>>>15][(i&32767)*4+k]=v}
  function get(i,k){return chunks[i>>>15][(i&32767)*4+k]}
- let result=await recordsOf(rows,({nodes,initial},turn)=>{
+ let result=await recordsOf(rows,({nodes,initial},idx,turn)=>{
   let side=nodes[1]?initial[nodes[1].a]>>4:turn
   if(![1,2].includes(side))throw Error()
   let id=key(initial,side)
@@ -1286,7 +1310,7 @@ $('saveBot').onclick=()=>{
 }
 $('anBot').onclick=()=>{if(waiting)terminate();paused=true;$('botOptions').textContent='Tiếp tục';render();inspect(snap.b,snap.s,history.map(o=>o.a*90+o.t))}
 function makeWorker(){
- const js='const wide=new TextDecoder("utf-16le");'+parse.toString()+'\n'+rules.toString()+'\n('+robot.toString()+')()'
+ const js='const wide=new TextDecoder("utf-16le");'+activeRecords.toString()+'\n'+parse.toString()+'\n'+rules.toString()+'\n('+robot.toString()+')()'
  const url=URL.createObjectURL(new Blob([js],{type:'text/javascript'}))
  try{return new Worker(url)}finally{URL.revokeObjectURL(url)}
 }
@@ -1618,7 +1642,7 @@ async function writeBranch(path){
  local.removeItem('lhlVersion')
  if(result.id!==id||Number(result.size)!==output.size||!result.version)throw Error('Chưa xác minh được bản tải lên. Kiểm tra Drive trước khi lưu tiếp.')
  let shift=next.length-original.length
- for(let row of records)if(row.p>rec)row.p+=shift
+ for(let row of records)if(row.p>rec)row.p+=shift;else if(row.p===rec)row.len=undefined
  data=next
  await index(output,true)
  book=files.find(f=>f.name===filename)
