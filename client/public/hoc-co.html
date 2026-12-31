@@ -160,6 +160,22 @@ html.lhl-focus #studyAI #anList{max-height:35dvh}
 dialog.extra{color:#183932;background:#fafaf4;width:min(94vw,540px);max-height:90dvh;overflow:auto;border:1px solid #aac5b9;border-radius:16px;padding:16px;box-sizing:border-box}
 .extra::backdrop{background:#08292399}.extra section,#drop{padding:13px;background:#ecf3eb;border-radius:12px;margin:12px 0}.extra input,.extra select{max-width:100%;box-sizing:border-box}.extra progress{width:100%;accent-color:#00694a}.extra button{margin:3px 1px}
 #drop{border:2px dashed #649585;text-align:center}#ticks{font:600 15px monospace;white-space:pre-wrap;color:#075747}
+
+#game #choices:not(:empty){display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:2px auto 0;padding:5px;background:#e1eee6;border-radius:12px;max-height: min(160px,22dvh);overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+#game #choices:empty{display:none}
+#game #choices button{font-size:0;min-height:42px;padding:0;background:white;color:#095b48;border:1px solid #c4d8cd}
+#game #choices button:before{content:attr(data-number);font-size:17px;font-weight:700}
+#game #actions,#game #actions *{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#game #actions button[aria-disabled=true]{opacity:.48;cursor:default}
+#driveBox>summary{font-size:18px;color:#095b48;list-style:none}
+#driveBox .bookgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+#driveBox .bookgrid>*{min-width:0;text-align:center;margin:0}
+#driveBox #file{display:none}
+#driveBox #outCode{display:block;font-size:22px;letter-spacing:2px;color:#095b48;text-align:center}
+#pendingBook,#bookMsg{display:block;color:#87401b;font-size:14px}
+#driveBox .row{flex-wrap:wrap}
+#driveBox button[hidden]{display:none}
+@media(max-height:540px){#game:has(#choices:not(:empty)) #board{max-height:47dvh}#game #choices:not(:empty){max-height:100px}}
 </style>
 <header><a href="/">‹ Sảnh cờ</a><button class="main" id="quickBot">Đấu máy</button><button id="home">Thư viện</button><button id="cup">Đấu giải</button><button id="tools">Tách gộp CBL</button><button id="photo">Dán ảnh</button></header><dialog class="extra" id="summaryBox"><nav><h2>Kết quả luyện</h2><button onclick="this.closest('dialog').close()">Đóng</button></nav><p id="resultStats"></p><div id="mistakes"></div></dialog><dialog class="extra" id="bookTools"><nav><h2>Tách gộp CBL</h2><button onclick="this.closest('dialog').close()">Đóng</button></nav>
 <section><b>Tách ván đang học</b><p id="splitHint"></p>
@@ -177,7 +193,13 @@ dialog.extra{color:#183932;background:#fafaf4;width:min(94vw,540px);max-height:9
 <button id="newCup">Bắt đầu giải</button><button class="main" id="resumeCup">Chơi tiếp</button><div id="fixtures"></div></dialog><dialog class="extra" id="picture"><nav><h2>Dán ảnh bàn cờ</h2><button onclick="this.closest('dialog').close()">Đóng</button></nav><input id="imgFile" type="file" accept="image/*"><p>Dán Ctrl+V hoặc chọn ảnh đã cắt sát bàn. Nếu lệch, chạm lần lượt giao điểm góc trên trái và dưới phải trên ảnh.</p><canvas id="capture" hidden style="width:100%"></canvas><p id="imgMsg"></p>
 <div id="palette"></div><svg id="editBoard" style="width:100%;max-height:48dvh" viewBox="-32 -32 480 532"></svg>
 <nav><button id="turnImg">Đỏ đi</button><button id="invertImg">Đảo bàn</button><button id="okImg" class="main">OK · Phân tích</button></nav></dialog>
-<details id="driveBox"><summary>Google Drive riêng</summary>
+<details id="driveBox"><summary>☰　Quản lý book</summary>
+<small id="pendingBook"></small><button class="main" hidden id="pushBook">Cập nhật từ máy lên Drive</button>
+<div class="bookgrid"><label><span id="importLabel">Chọn ZIP / CBL</span><input hidden type="file" id="file"></label><button id="getBook">Tải CBL.zip</button></div>
+<b>Chuyển book · 5 phút</b>
+<div class="bookgrid"><button id="sendBook">Tạo mã gửi</button><output id="outCode"></output><input id="inCode" maxlength="6" placeholder="Mã 6 ký tự" autocapitalize="characters" autocomplete="off"><button class="main" id="takeBook">Nhận book</button></div>
+<small>ZIP tối đa 48 MB lưu tạm trên máy chủ. Ai có mã đều nhận được một lần. Chỉ chuyển book, không chuyển tiến độ.</small>
+<p role="status" id="bookMsg"></p><hr><b>Google Drive riêng</b>
 <div class="row"><button id="loginDrive" class="main">Đăng nhập Google</button><button id="chooseZip">Chọn ZIP / CBL trên Drive</button><button id="syncNow">Đồng bộ ngay</button><button id="unlink">Ngắt kết nối</button></div>
 <small id="cloudStatus" role="status">Thiết lập kết nối lần đầu trong Cấu hình Google.</small>
 <details id="config"><summary>Cấu hình Google</summary>
@@ -195,10 +217,10 @@ dialog.extra{color:#183932;background:#fafaf4;width:min(94vw,540px);max-height:9
 <p>Đấu từ đây bắt đầu ngay tại thế đang học. Trong Cài đặt, chọn một tệp, thư mục hoặc cả kho. Ngoài book, Pikafish cần mạng. Đấu giải tự lưu trên thiết bị. Khi phân tích toàn ván, điểm /100 là ước tính từ mức mất điểm trung bình, không phải Elo.</p>
 <p>Tách gộp CBL xuất tệp mới. Mỗi biến một ván giữ các tuyến từ thế đang xem trong cùng tệp. Dán ảnh xử lý trên thiết bị, hãy kiểm tra quân và lượt trước khi phân tích.</p></details>
 
-<div class="row"><label><span id="importLabel">Chọn ZIP / CBL</span><input hidden type="file" id="file"></label><button id="up" disabled>‹ Lên một cấp</button><button id="remove" disabled>Gỡ tệp</button></div>
+<div class="row"><button id="up" disabled>‹ Lên một cấp</button><button id="remove" disabled>Gỡ tệp</button></div>
 <p id="info" role="status" aria-live="polite" aria-busy="false">Chọn CBL.zip từ Drive hoặc ứng dụng Tệp. Khi phân tích hoặc máy đi ngoài book, chỉ thế cờ và thông số tìm kiếm được gửi tới máy chủ Pikafish.</p>
 <details><summary>Toàn màn hình iPhone</summary>Chạm Toàn màn hình khi đang học, đấu hoặc phân tích. Để ẩn cả thanh địa chỉ của Safari, mở nút Chia sẻ → Thêm vào MH chính, bật Mở dưới dạng ứng dụng web nếu có, rồi mở biểu tượng từ màn hình chính.</details>
-<details><summary>Cách cập nhật kho</summary>Để sửa trên cả hai máy, chọn trực tiếp tệp CBL đã đồng bộ. Với ZIP, sửa trên CCBridge rồi nén lại với cùng cấu trúc và tải phiên bản mới lên đúng tệp ZIP cũ trên Drive. Nếu chưa kết nối Google, hãy chọn lại ZIP thủ công. Ván thay đổi có thể bắt đầu tiến độ mới. Tiến độ web tách riêng với phần mềm Windows.</details>
+<details><summary>Cách cập nhật kho</summary>Trong Phân tích, đi thử rồi chọn Lưu biến vào book. Về thư viện → ☰ để tải ZIP hoặc cập nhật Drive nếu đã liên kết. Tệp Drive được sao lưu trước khi ghi.</details>
 <nav id="crumb" aria-label="Đường dẫn thư mục"></nav>
 <input id="find" placeholder="Tìm trong toàn bộ kho…" type="search">
 <small id="count" aria-live="polite"></small>
@@ -206,11 +228,11 @@ dialog.extra{color:#183932;background:#fafaf4;width:min(94vw,540px);max-height:9
 </section>
 <article hidden id="game">
 <div><div class="row"><button id="back">‹ Ván khác</button><b id="turn"></b><button id="flip">Đảo bàn</button><button class="fullToggle" id="fullStudy">Toàn màn hình</button></div>
-<svg id="board" viewBox="-32 -32 480 532"></svg></div>
+<svg id="board" viewBox="-32 -32 480 532"></svg><nav id="choices" aria-label="Chọn biến"></nav></div>
 <aside><div hidden id="notePanel"><div class="row"><strong id="noteLabel"></strong><button id="expandNote">Đọc rộng</button></div><div id="notes" tabindex="0"></div></div>
 <dialog id="noteDialog" aria-labelledby="dialogLabel"><div class="row"><strong id="dialogLabel"></strong><button id="closeNote">Đóng</button></div><div id="fullNote"></div></dialog>
 <b id="title"></b><div role="status" id="msg"></div>
-<nav id="choices"></nav><nav id="actions"></nav>
+<nav id="actions"></nav>
 <div id="stats"></div>
 <details id="settings"><summary>Tốc độ và tiến độ</summary>
 <p>Chờ mỗi nước <select id="speed"><option>0.5</option><option>1</option><option selected>2</option><option>3</option><option>5</option><option>10</option></select> giây</p>
@@ -339,7 +361,7 @@ function more(){
 }
 $('more').onclick=more;$('find').oninput=filter
 function catalog(){
- makeFolders();showFolder(commonRoot,true);$('importLabel').textContent='Cập nhật kho';$('remove').disabled=false
+ makeFolders();showFolder(commonRoot,true);$('importLabel').textContent='Nhập ZIP / CBL';$('remove').disabled=false
 }
 $('up').onclick=()=>{if(!archive||importing)return;if(libraryView==='games')showFolder(directory,true);else if(directory.length>commonRoot.length)showFolder(directory.slice(0,-1),true);else if($('find').value)showFolder(commonRoot,true)}
 async function index(file,keep=false){
@@ -416,11 +438,19 @@ $('lib').ondrop=e=>{
  if(!f||!/[.](cbl|zip)$/i.test(f.name)||e.dataTransfer.files.length!==1)return say('Thả một CBL hoặc ZIP để học. Với nhiều tệp, hãy dùng Tách gộp CBL.')
  $('file').onchange({target:{files:[f]}})
 }
-$('file').onchange=async e=>{
+$('file').onchange=e=>importLocal(e)
+async function importLocal(e,approved=false){
  let f=e.target.files[0];if(!f||importing)return;e.target.value=''
+ if(!approved&&!canImport())return
  importing=true;serial++;$('file').disabled=true;$('up').disabled=true;$('remove').disabled=true;$('list').inert=true;$('crumb').inert=true;$('find').disabled=true;$('more').disabled=true
  say('Đang đọc '+f.name+' ('+(f.size/1048576).toFixed(1)+' MB)…',true)
- try{if(linked()){say('Hãy ngắt Drive trước khi nhập tệp thủ công.');return}await index(f);persist(f)}catch{say('Không đọc được kho mới. Hãy chọn ZIP chứa CBL hoặc tệp .cbl.')}
+ try{
+ if(!/[.](zip|cbl)$/i.test(f.name))throw Error()
+ if(/[.]cbl$/i.test(f.name)&&!activeRecords(new Uint8Array(await f.arrayBuffer())).length)throw Error()
+ await index(f)
+ local.removeItem('lhlZip');local.removeItem('lhlVersion');local.removeItem('bookPending')
+ buttons();bookButtons();persist(f);bookMsg('Đã mở '+f.name+' trên máy.');statusDrive('Kho trên máy · Chọn tệp Drive để liên kết lại.');$('driveBox').open=false
+ }catch{bookMsg('Không đọc được ZIP / CBL.');say('Không đọc được kho mới. Chọn ZIP chứa CBL hoặc tệp .cbl.')}
  finally{importing=false;$('file').disabled=false;$('remove').disabled=!archive;$('list').inert=false;$('crumb').inert=false;$('find').disabled=false;$('more').disabled=false;crumbs()}
 }
 $('remove').onclick=()=>{if(linked()){statusDrive('Hãy ngắt Drive trước khi gỡ bản lưu.');$('driveBox').open=true;return}if(!importing&&confirm('Gỡ bản lưu trên máy và giữ tiến độ?')){persist(null)}}
@@ -604,7 +634,7 @@ function notation(m,pieceCode){
  return ['','Xe','Mã','Tượng','Sĩ','Tướng','Pháo','Tốt'][p&15]+' '+file(m.a)+(step>0?' tiến ':step<0?' thoái ':' bình ')+(m.a%9===m.b%9?Math.abs(step):file(m.b))
 }
 function move(i){if(waitingChoice()&&n.c[i]){n=n.c[i];arrive();return}if(mode==='view'&&n.c[i]){n=n.c[i];manual()}}
-function advance(){if(n.c.length===1)move(0);else{notice='Chọn số biến để đi tiếp';draw()}}
+function advance(){if(!n.c.length)return;if(n.c.length===1)move(0);else{notice='Chọn số biến để đi tiếp';draw()}}
 function fork(){if(n.parent)n=n.parent;while(n.parent&&n.c.length<2)n=n.parent;manual()}
 $('board').onclick=e=>{
  let k=e.target.closest('[data-m]');if(k)return move(+k.dataset.m)
@@ -757,7 +787,7 @@ function draw(){
  b.onmouseleave=()=>{for(let el of $('board').querySelectorAll('[data-m]'))el.style.opacity=1}
  })
  action('Đầu ván',()=>{n=nodes[0];manual()});action('Lùi biến',fork)
- action('‹ Lùi',()=>{n=n.parent||n;manual()});action('Tiếp ›',advance,true).disabled=!c
+ action('‹ Lùi',()=>{n=n.parent||n;manual()});action(c?'Tiếp ›':'Hết biến',advance,true).setAttribute('aria-disabled',String(!c))
  action('Phân tích',analysisWeb,true)
  action('Đấu từ đây',()=>window.duelHere(),true)
  action('Ôn tự động',()=>review(false),true).disabled=!c
@@ -796,6 +826,8 @@ function draw(){
  let l=document.createElement('label'),q=document.createElement('input');q.type='checkbox';q.checked=branchChoice;l.append(q,' Chọn nhánh của máy');$('actions').prepend(l)
  q.onchange=()=>{branchChoice=q.checked;draw();if(mode==='train')auto()}
  }
+ Array.from($('choices').children).forEach((el,i)=>{el.dataset.number=i+1;el.title=el.textContent;el.setAttribute('aria-label',el.textContent)})
+ $('choices').scrollTop=0
  $('msg').textContent=notice||msg;$('stats').textContent=stats;save()
 }
 document.onkeydown=e=>{
@@ -814,6 +846,14 @@ document.onkeydown=e=>{
 $('board').addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false})
 $('board').addEventListener('gesturestart',e=>e.preventDefault(),{passive:false})
 
+for(const type of ['gesturestart','gesturechange','dblclick'])$('game').addEventListener(type,e=>{if(e.cancelable)e.preventDefault()},{passive:false})
+$('game').addEventListener('touchstart',e=>{if(e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false})
+let lastTap=-1000
+$('actions').addEventListener('touchend',e=>{
+ const b=e.target.closest('button'),now=performance.now()
+ if(b&&b.textContent.match(/^(Tiếp ›|Hết biến|‹ Lùi)$/)&&now-lastTap<360&&e.cancelable){e.preventDefault();if(!b.disabled)b.click()}
+ lastTap=now
+},{passive:false})
 // Google Drive is opt-in. Keep OAuth access tokens in memory only.
 const base='https://www.googleapis.com/drive/v3/files'
 const appScope='https://www.googleapis.com/auth/drive.appdata'
@@ -978,6 +1018,7 @@ async function syncProgress(pushOnly){
 }
 async function syncDrive(pushOnly=false,id=linked()){
  if(!idOK(id)||!access)return
+ if(local.bookPending&&!pushOnly){statusDrive('Đang ưu tiên bản trên máy. Cập nhật lên Drive trước khi nhận kho mới.');return}
  if(driveBusy||syncing||importing){if(pushOnly)queuePush();return}
  if(mode&&!pushOnly){statusDrive('Về thư viện để nhận kho và tiến độ mới.');pushOnly=true}
  syncing=true;buttons()
@@ -994,7 +1035,7 @@ async function syncDrive(pushOnly=false,id=linked()){
  if(blob.size!==Number(meta.size))throw Error('Tệp tải chưa đủ. Hãy thử lại.')
  let fresh=new File([blob],meta.name,{type:/[.]zip$/i.test(meta.name)?'application/zip':'application/octet-stream'})
  await index(fresh)
- local.lhlZip=id;local.removeItem('lhlVersion')
+ local.lhlZip=id;bookButtons();local.removeItem('lhlVersion')
  if(db){
  await new Promise((ok,no)=>{
  let tx=db.transaction('zip','readwrite');tx.objectStore('zip').put(fresh,1);tx.oncomplete=ok;tx.onabort=no
@@ -1022,7 +1063,7 @@ async function syncDrive(pushOnly=false,id=linked()){
 $('syncNow').onclick=()=>syncDrive()
 $('unlink').onclick=()=>{
  if(!confirm('Ngắt Drive trên máy này? Bản lưu trên máy và trên Drive vẫn được giữ.'))return
- access='';local.removeItem('lhlZip');local.removeItem('lhlVersion');buttons();statusDrive('Đã ngắt kết nối.')
+ if(driveBusy||importing)return;access='';local.removeItem('bookPending');local.removeItem('lhlZip');local.removeItem('lhlVersion');buttons();bookButtons();statusDrive('Đã ngắt kết nối.')
 }
 function refreshCloud(){
  if(!$("duel").open&&access&&linked()&&!document.hidden&&!mode&&!syncing&&Date.now()-started>30000)syncDrive()
@@ -1033,7 +1074,101 @@ document.addEventListener('visibilitychange',()=>{
  else refreshCloud()
 })
 buttons()
-if(local.lhlClient&&local.lhlPicker){$('driveBox').open=true;setup()}
+if(local.lhlClient&&local.lhlPicker){setup()}
+const bookMsg=t=>$('bookMsg').textContent=t
+function bookButtons(){
+ $('pushBook').hidden=!linked()
+ $('pushBook').disabled=!local.bookPending||driveBusy
+ $('pendingBook').textContent=local.bookPending?'Có thay đổi trên máy chưa cập nhật Drive.':''
+ for(const id of ['sendBook','getBook'])$(id).disabled=!archive
+}
+async function packedBook(){
+ const file=archive
+ if(!file)throw Error('Chưa mở kho.')
+ if(!/\.cbl$/i.test(file.name))return file
+ const raw=new Uint8Array(await file.arrayBuffer()),name=new TextEncoder().encode(file.name)
+ let payload=file,method=0
+ try{payload=await new Response(file.stream().pipeThrough(new CompressionStream('deflate-raw'))).blob();method=8}catch{}
+ const head=new Uint8Array(30+name.length),h=new DataView(head.buffer)
+ h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,2048,true);h.setUint16(8,method,true)
+ h.setUint16(12,33,true);h.setUint32(14,crc32(raw),true);h.setUint32(18,payload.size,true);h.setUint32(22,file.size,true)
+ h.setUint16(26,name.length,true);head.set(name,30)
+ const dir=new Uint8Array(46+name.length),d=new DataView(dir.buffer)
+ d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);dir.set(head.subarray(4,30),6);dir.set(name,46)
+ const end=new DataView(new ArrayBuffer(22))
+ end.setUint32(0,0x06054b50,true);end.setUint16(8,1,true);end.setUint16(10,1,true)
+ end.setUint32(12,dir.length,true);end.setUint32(16,head.length+payload.size,true)
+ return new File([head,payload,dir,end.buffer],'CBL.zip',{type:'application/zip'})
+}
+let codeClock
+function task(id,run){
+ $(id).onclick=async()=>{
+ const btn=$(id);btn.disabled=true;bookMsg('Đang xử lý…')
+ try{await run()}catch(e){bookMsg(e.message||'Thao tác chưa hoàn tất.')}
+ finally{btn.disabled=false;bookButtons()}
+ }
+}
+task('getBook',async()=>{
+ const a=document.createElement('a');a.href=URL.createObjectURL(await packedBook());a.download='CBL.zip'
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);bookMsg('Đã yêu cầu tải CBL.zip.')
+})
+task('sendBook',async()=>{
+ const body=await packedBook()
+ if(body.size>48*1024*1024)throw Error('ZIP vượt 48 MB. Hãy dùng Drive.')
+ const res=await fetch('/api/book-transfer/send',{method:'POST',headers:{'X-Book':'1','Content-Type':'application/octet-stream'},body})
+ if(!res.ok)throw Error('Chưa tạo được mã. Máy chủ bận hoặc ZIP không hợp lệ.')
+ const {code}=await res.json(),end=Date.now()+300000
+ clearInterval(codeClock)
+ const tick=()=>{const s=Math.max(0,Math.ceil((end-Date.now())/1000))
+ $('outCode').textContent=s?code+' · '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):'Mã đã hết hạn'
+ if(!s)clearInterval(codeClock)}
+ tick();codeClock=setInterval(tick,1000);bookMsg('Nhập mã trên máy nhận. Mã dùng một lần.')
+})
+task('takeBook',async()=>{
+ const code=$('inCode').value.trim().toUpperCase()
+ if(!/^[A-Z0-9]{6}$/.test(code))throw Error('Nhập đúng 6 chữ và số.')
+ if(!canImport()){bookMsg('Đã giữ nguyên kho.');return}
+ const res=await fetch('/api/book-transfer/receive',{method:'POST',headers:{'X-Book':'1','X-Book-Code':code}})
+ if(!res.ok)throw Error(res.status===429?'Thử lại sau một phút.':'Mã sai, đã dùng hoặc hết 5 phút.')
+ const file=new File([await res.blob()],'CBL.zip',{type:'application/zip'})
+ await importLocal({target:{files:[file]}},true)
+})
+function canImport(){
+ if(importing||syncing||driveBusy||mode||document.querySelector('dialog[open]'))return false
+ return !archive||confirm((local.bookPending?'Có sửa đổi chưa gửi lên Drive. Hãy tải bản sao trước. ':'')+'Thay kho trên máy'+(linked()?' và tạm ngắt liên kết tệp Drive':'')+'? Tệp trên Drive được giữ nguyên.')
+}
+async function storeBook(file){
+ if(!db)throw Error('Không có bộ nhớ trên máy. Hãy tải ZIP.')
+ await new Promise((ok,no)=>{let tx=db.transaction('zip','readwrite');tx.objectStore('zip').put(file,1);tx.oncomplete=ok;tx.onabort=()=>no(Error('Không đủ bộ nhớ để lưu book.'))})
+}
+async function digestFile(file){
+ return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer()))).join('-')
+}
+async function stageBranch(path){
+ if(syncing||driveBusy)throw Error('Đợi đồng bộ xong rồi lưu lại.')
+ driveBusy=true
+ try{
+ const source=archive,filename=book.name,rec=activeOffset,original=data
+ const next=branchBytes(original,rec,path)
+ if(!next)return
+ const output=/[.]cbl$/i.test(source.name)?new File([next],source.name,{type:'application/octet-stream'}):await zipEdit(source,filename,original,next)
+ if(linked()&&!local.bookPending)local.bookPending=await digestFile(source)
+ await storeBook(output)
+ await index(output,true)
+ for(const row of records)if(row.p>rec)row.p+=next.length-original.length;else if(row.p===rec)row.len=activeRecords(next).find(r=>r.p===rec).len
+ data=next;book=files.find(f=>f.name===filename)
+ }finally{driveBusy=false;bookButtons()}
+}
+window.addEventListener('lhl-library-loaded',bookButtons)
+bookButtons()
+task('pushBook',async()=>{
+ if(!access)throw Error('Đăng nhập lại Google để cập nhật.')
+ if(!local.bookPending||!linked()||!archive)throw Error('Chưa có bản sửa được liên kết.')
+ if(!confirm('Cập nhật '+archive.name+' từ máy này lên Drive? Sẽ tạo bản sao trước khi ghi.'))return bookMsg('Đã giữ bản sửa trên máy.')
+ await pushLocal()
+ bookMsg('Đã cập nhật Drive và tạo bản sao.')
+})
+
 
 
 // LHL mobile: board indices run from a9 to i0. Shared by UI and worker.
@@ -1614,7 +1749,7 @@ async function zipEdit(file,name,expected,updated){
  v.setUint32(end+16,dir+shift,true)
  return new File([buf.slice(0,a),body,buf.slice(z)],file.name,{type:'application/zip'})
 }
-async function writeBranch(path){
+async function pushLocal(){
  const id=linked(),old=local.lhlVersion,source=archive,original=data,rec=activeOffset,filename=book.name
  if(!idOK(id)||!old||syncing||driveBusy)throw Error('Đợi đồng bộ Drive rồi thử lại.')
  driveBusy=true
@@ -1626,27 +1761,17 @@ async function writeBranch(path){
  let {info}=await meta()
  if(info.name!==source.name)throw Error('Tên tệp đã đổi. Đồng bộ lại.')
  const remote=await request(base+'/'+id+'?alt=media')
- const before=new Uint8Array(await remote.arrayBuffer())
- const currentBytes=new Uint8Array(await source.arrayBuffer())
- if(before.length!==currentBytes.length||!before.every((v,i)=>v===currentBytes[i]))throw Error('Kho trên Drive đã đổi. Đồng bộ lại trước khi lưu.')
- let next=branchBytes(original,rec,path)
- if(!next)return
- let direct=/[.]cbl$/i.test(source.name)
- let output=direct?new File([next],source.name,{type:'application/octet-stream'}):await zipEdit(source,filename,original,next)
+ if(await digestFile(await remote.blob())!==local.bookPending)throw Error('Drive đã thay đổi. Tải ZIP trên máy để giữ bản sửa trước khi đối chiếu.')
+ const output=source
  let backup=await (await request(base+'/'+id+'/copy?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'LHL-backup-'+Date.now()+'-'+info.name})})).json()
  if(!backup.id)throw Error('Không tạo được bản sao Drive.')
  let {tag}=await meta()
  if(!tag)tag=remote.headers.get('ETag')
  let reply=await request('https://www.googleapis.com/upload/drive/v3/files/'+id+'?uploadType=media&fields=id,version,size',{method:'PATCH',body:output,headers:{'Content-Type':output.type,...(tag?{'If-Match':tag}:{})}})
  let result=await reply.json()
- local.removeItem('lhlVersion')
- if(result.id!==id||Number(result.size)!==output.size||!result.version)throw Error('Chưa xác minh được bản tải lên. Kiểm tra Drive trước khi lưu tiếp.')
- let shift=next.length-original.length
- for(let row of records)if(row.p>rec)row.p+=shift;else if(row.p===rec)row.len=undefined
- data=next
- await index(output,true)
- book=files.find(f=>f.name===filename)
- if(db){await new Promise((ok,no)=>{let tx=db.transaction('zip','readwrite');tx.objectStore('zip').put(output,1);tx.oncomplete=ok;tx.onabort=no});local.lhlVersion=id+'/'+result.version}
+ if(result.id!==id||Number(result.size)!==output.size||!result.version)throw Error('Chưa xác minh bản tải lên. Kiểm tra Drive.')
+ local.lhlVersion=id+'/'+result.version
+ local.removeItem('bookPending');statusDrive('Đã cập nhật '+source.name)
  }finally{driveBusy=false}
 }
 // Local-only analysis cache. Exact position + side + search profile; does not modify CBL.
@@ -1800,23 +1925,16 @@ function analysisWeb(restore){
  btn(A,'Đi theo biến',()=>{if(choice){trial.push(choice.pv[0]);current()}},true)
  btn(A,'Lùi thử',()=>{trial.pop();current()})
  btn(A,'Xem thử',()=>{if(choice)watch(choice.pv)})
- if(!restore&&trial.length)btn(A,linked()?'Lưu biến lên Drive':'Lưu biến trên máy',async()=>{
+ if(!restore&&trial.length)btn(A,'Lưu biến vào book',async()=>{
  if(driveBusy)return
  let path=trial.slice();for(let t=base;t.parent;t=t.parent)path.unshift(code(t))
- let cloud=!!linked()
- if(cloud&&!confirm('Lưu vào '+book.name+' · '+$('title').textContent+'? Sẽ tạo bản sao trên Drive trước khi ghi.'))return
  D.inert=true;stopAI();S.textContent='Đang lưu biến…'
  try{
- if(cloud)await writeBranch(path)
- else{
- let k='lines/'+key,paths=JSON.parse(localStorage.getItem(k)||'[]')
- if(!paths.some(p=>p.join()==path.join()))paths.push(path)
- localStorage.setItem(k,JSON.stringify(paths))
- }
+ await stageBranch(path)
  saved=addLine(path);n=saved;save();base=saved;trial=[]
  game=[];for(let t=saved;t;t=t.parent)game.unshift(t)
  while(game.at(-1).c.length)game.push(game.at(-1).c[0]);results=[];cacheCount=0
- alert(cloud?'Đã lưu trên Google Drive.':'Đã lưu trong trình duyệt.')
+ alert(linked()?'Đã lưu trên máy. Về thư viện → ☰ → Cập nhật từ máy lên Drive.':'Đã lưu vào book trên máy.')
  }catch(e){alert('Chưa xác nhận lưu. '+e.message)}
  finally{D.inert=false;current()}
  },true)

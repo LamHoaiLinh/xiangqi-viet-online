@@ -1,3 +1,4 @@
+import {registerBooks} from './bookTransfer.js';
 import express from 'express';
 import http from 'node:http';
 import path from 'node:path';
@@ -13,6 +14,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: true, credentials: true } });
 
+registerBooks(app);
 app.use(express.json());
 app.get('/api/health', (_req, res) => res.json({ ok: true, name: 'Cờ Tướng Việt - Trí Tuệ Việt' }));
 app.get('/api/rooms', (_req, res) => res.json(publicSummaries()));
